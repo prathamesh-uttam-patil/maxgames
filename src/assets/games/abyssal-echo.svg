@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" fill="none">
+  <defs>
+    <linearGradient id="ae-depth" x1="0" y1="0" x2="0" y2="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#14324A" />
+      <stop offset="100%" stop-color="#0E1525" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#ae-depth)" />
+  <circle cx="400" cy="270" r="215" stroke="#A48AFF" stroke-opacity="0.24" stroke-width="3" />
+  <circle cx="400" cy="270" r="150" stroke="#B7ED50" stroke-opacity="0.34" stroke-width="3" stroke-dasharray="12 10" />
+  <circle cx="400" cy="270" r="88" stroke="#F6F5FA" stroke-opacity="0.45" stroke-width="3" />
+  <path d="M0 475 Q190 420 350 470 T700 455 L800 480 L800 600 L0 600 Z" fill="#1A263D" />
+  <path d="M0 520 Q230 475 440 530 T800 505 L800 600 L0 600 Z" fill="#111728" />
+  <g transform="translate(345 215)">
+    <rect x="0" y="18" width="110" height="68" rx="34" fill="#FF806F" />
+    <circle cx="68" cy="52" r="20" fill="#14141B" />
+    <circle cx="68" cy="52" r="10" fill="#B7ED50" />
+    <path d="M110 52 L175 18 L175 86 Z" fill="#B7ED50" fill-opacity="0.28" />
+  </g>
+  <circle cx="170" cy="150" r="10" fill="#A48AFF" fill-opacity="0.7" />
+  <circle cx="205" cy="115" r="6" fill="#A48AFF" fill-opacity="0.5" />
+  <circle cx="620" cy="175" r="8" fill="#B7ED50" fill-opacity="0.7" />
+</svg>

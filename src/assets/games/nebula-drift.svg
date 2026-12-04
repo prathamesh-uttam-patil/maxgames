@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" fill="none">
+  <defs>
+    <linearGradient id="nd-bg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1A1533" />
+      <stop offset="55%" stop-color="#2B1F5C" />
+      <stop offset="100%" stop-color="#141423" />
+    </linearGradient>
+    <linearGradient id="nd-track" x1="120" y1="420" x2="720" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7955E8" />
+      <stop offset="60%" stop-color="#A48AFF" />
+      <stop offset="100%" stop-color="#B7ED50" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#nd-bg)" />
+  <circle cx="615" cy="128" r="148" stroke="#A48AFF" stroke-opacity="0.22" stroke-width="2" />
+  <circle cx="615" cy="128" r="102" stroke="#B7ED50" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="10 10" />
+  <circle cx="615" cy="128" r="56" fill="#FF806F" fill-opacity="0.9" />
+  <ellipse cx="615" cy="128" rx="130" ry="30" transform="rotate(-18 615 128)" stroke="#F6F5FA" stroke-opacity="0.6" stroke-width="3" />
+  <path d="M-20 420 C170 360 280 280 420 235 C560 190 675 170 820 115" stroke="url(#nd-track)" stroke-width="46" stroke-linecap="round" />
+  <path d="M10 442 C190 385 300 302 440 256 C580 210 690 190 830 135" stroke="#F8F8FC" stroke-opacity="0.35" stroke-width="4" stroke-dasharray="18 16" />
+  <g transform="translate(305 225) rotate(-21)">
+    <polygon points="0,24 106,0 78,24 106,48" fill="#B7ED50" />
+    <polygon points="18,24 88,10 70,24 88,38" fill="#191923" />
+    <line x1="-88" y1="16" x2="-14" y2="16" stroke="#FF806F" stroke-width="6" stroke-linecap="round" />
+    <line x1="-112" y1="30" x2="-22" y2="30" stroke="#A48AFF" stroke-width="4" stroke-linecap="round" />
+  </g>
+  <polygon points="124,78 130,94 146,100 130,106 124,122 118,106 102,100 118,94" fill="#B7ED50" />
+  <circle cx="215" cy="148" r="5" fill="#F6F5FA" fill-opacity="0.7" />
+  <circle cx="445" cy="82" r="4" fill="#B7ED50" fill-opacity="0.8" />
+  <circle cx="715" cy="340" r="6" fill="#FF806F" fill-opacity="0.75" />
+</svg>

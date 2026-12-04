@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-theme-mode="system">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f8f8fc" />
+    <meta
+      name="description"
+      content="MaxGames — Discover great browser games. Clean editorial discovery with curated collections and honest previews."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>MaxGames — Less scrolling. More playing.</title>
+    <script>
+      (function () {
+        var STORAGE_KEY = 'maxgames:theme-mode';
+        var mode = 'system';
+        try {
+          var saved = window.localStorage.getItem(STORAGE_KEY);
+          if (saved === 'light' || saved === 'dark' || saved === 'system') {
+            mode = saved;
+          }
+        } catch (_err) {
+          mode = 'system';
+        }
+
+        var prefersDark = false;
+        try {
+          if (typeof window.matchMedia === 'function') {
+            prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          }
+        } catch (_err) {
+          prefersDark = false;
+        }
+
+        var resolved = mode === 'system' ? (prefersDark ? 'dark' : 'light') : mode;
+        var root = document.documentElement;
+        root.dataset.theme = resolved;
+        root.dataset.themeMode = mode;
+        root.style.colorScheme = resolved;
+        var themeMeta = document.querySelector('meta[name="theme-color"]');
+        if (themeMeta) {
+          themeMeta.setAttribute('content', resolved === 'dark' ? '#14141b' : '#f8f8fc');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

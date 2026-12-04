@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" fill="none">
+  <defs>
+    <linearGradient id="ar-sky" x1="0" y1="0" x2="0" y2="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2E1E4A" />
+      <stop offset="100%" stop-color="#FF806F" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#ar-sky)" />
+  <circle cx="575" cy="185" r="88" fill="#B7ED50" />
+  <polygon points="0,335 190,205 385,335" fill="#1F1A33" />
+  <polygon points="270,335 490,185 730,335" fill="#2B2246" />
+  <rect y="335" width="800" height="265" fill="#191923" />
+  <polygon points="335,335 465,335 710,600 90,600" fill="#292938" />
+  <polygon points="392,350 408,350 416,425 384,425" fill="#B7ED50" />
+  <polygon points="380,455 420,455 434,565 366,565" fill="#B7ED50" />
+  <path d="M120 570 L325 345" stroke="#FF806F" stroke-width="10" />
+  <path d="M680 570 L475 345" stroke="#7955E8" stroke-width="10" />
+  <rect x="64" y="62" width="110" height="48" rx="12" fill="#191923" fill-opacity="0.72" />
+  <path d="M88 86 H150" stroke="#B7ED50" stroke-width="8" stroke-linecap="round" />
+</svg>

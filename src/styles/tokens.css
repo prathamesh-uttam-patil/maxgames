@@ -1,0 +1,79 @@
+/*
+ * MaxGames Semantic Design Tokens (WCAG 2.2 AA verified)
+ *
+ * Contrast verification notes:
+ * - Light secondary text adjusted from #777787 (4.15:1 on #F8F8FC, 4.40:1 on #FFFFFF)
+ *   to #6A6A7A (5.01:1 on #F8F8FC, 5.31:1 on #FFFFFF) to meet AA >= 4.5:1 for normal text.
+ * - --accent-on-primary switches from #FFFFFF in light mode (4.91:1 on #7955E8)
+ *   to #14141B in dark mode (6.68:1 on #A48AFF), preventing 2.74:1 white-on-lavender failure.
+ * - Lime (#B7ED50) and Coral (#FF806F) badge fills always pair with dark ink (#191923 / #14141B).
+ */
+
+:root {
+  color-scheme: light;
+
+  --bg-canvas: #f8f8fc;
+  --bg-surface: #ffffff;
+  --bg-surface-subtle: #f1f0f8;
+
+  --text-primary: #191923;
+  --text-secondary: #6a6a7a;
+
+  --accent-primary: #7955e8;
+  --accent-primary-hover: #6743d6;
+  --accent-on-primary: #ffffff;
+
+  --accent-lime: #b7ed50;
+  --accent-on-lime: #191923;
+
+  --accent-coral: #ff806f;
+  --accent-on-coral: #191923;
+  --accent-coral-text: #c23b2b;
+
+  --border-subtle: #eae9f1;
+  --border-interactive: #87869a;
+  --focus-ring: #7955e8;
+
+  --font-sans: 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont,
+    'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Segoe UI Variable Display', 'Segoe UI Variable', 'Segoe UI', system-ui,
+    -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --mg-radius-sm: 0.5rem;
+  --mg-radius-md: 0.75rem;
+  --mg-radius-lg: 1rem;
+  --mg-radius-xl: 1.25rem;
+  --mg-radius-pill: 9999px;
+
+  --elevation-card: 0 1px 2px rgba(25, 25, 35, 0.05);
+  --elevation-raised: 0 6px 18px rgba(25, 25, 35, 0.07);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg-canvas: #14141b;
+  --bg-surface: #20202a;
+  --bg-surface-subtle: #282834;
+
+  --text-primary: #f6f5fa;
+  --text-secondary: #a5a4b5;
+
+  --accent-primary: #a48aff;
+  --accent-primary-hover: #b5a0ff;
+  --accent-on-primary: #14141b;
+
+  --accent-lime: #b7ed50;
+  --accent-on-lime: #14141b;
+
+  --accent-coral: #ff806f;
+  --accent-on-coral: #14141b;
+  --accent-coral-text: #ff806f;
+
+  --border-subtle: #343440;
+  --border-interactive: #76758a;
+  --focus-ring: #a48aff;
+
+  --elevation-card: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --elevation-raised: 0 8px 22px rgba(0, 0, 0, 0.32);
+}

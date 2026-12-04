@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" fill="none">
+  <defs>
+    <linearGradient id="sd-sky" x1="0" y1="0" x2="800" y2="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#191928" />
+      <stop offset="65%" stop-color="#2D234A" />
+      <stop offset="100%" stop-color="#1E1833" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#sd-sky)" />
+  <circle cx="190" cy="140" r="64" fill="#FF806F" />
+  <rect x="65" y="320" width="170" height="280" rx="14" fill="#232336" />
+  <rect x="275" y="250" width="180" height="350" rx="14" fill="#2C2C44" />
+  <rect x="495" y="295" width="240" height="305" rx="14" fill="#202030" />
+  <rect x="102" y="360" width="38" height="24" rx="5" fill="#A48AFF" fill-opacity="0.7" />
+  <rect x="158" y="360" width="38" height="24" rx="5" fill="#A48AFF" fill-opacity="0.4" />
+  <rect x="315" y="290" width="42" height="26" rx="5" fill="#B7ED50" />
+  <rect x="375" y="290" width="42" height="26" rx="5" fill="#A48AFF" fill-opacity="0.5" />
+  <rect x="540" y="340" width="46" height="26" rx="5" fill="#FF806F" />
+  <path d="M165 305 Q325 110 535 280" stroke="#B7ED50" stroke-width="10" stroke-linecap="round" stroke-dasharray="16 12" />
+  <polygon points="348,148 398,170 364,204 342,184" fill="#B7ED50" />
+  <circle cx="385" cy="144" r="14" fill="#F8F8FC" />
+</svg>

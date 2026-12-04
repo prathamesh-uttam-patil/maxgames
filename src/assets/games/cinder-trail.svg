@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" fill="none">
+  <defs>
+    <linearGradient id="ct-sky" x1="0" y1="0" x2="0" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#221938" />
+      <stop offset="100%" stop-color="#4A2B52" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#ct-sky)" />
+  <circle cx="595" cy="150" r="76" fill="#FF806F" />
+  <polygon points="0,420 220,235 450,420" fill="#1E182B" />
+  <polygon points="280,435 540,210 800,435" fill="#2A203E" />
+  <rect y="410" width="800" height="190" fill="#141320" />
+  <path d="M120 600 C220 510 340 500 415 440 C485 385 570 390 670 330" stroke="#B7ED50" stroke-width="14" stroke-linecap="round" stroke-dasharray="18 16" />
+  <circle cx="255" cy="495" r="14" fill="#FF806F" />
+  <circle cx="420" cy="435" r="14" fill="#FF806F" />
+  <circle cx="570" cy="375" r="14" fill="#B7ED50" />
+  <polygon points="415,365 442,410 388,410" fill="#F8F8FC" />
+</svg>
