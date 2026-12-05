@@ -1,26 +1,106 @@
-import { MotionConfig } from 'framer-motion';
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
+import { PlayRouteFallback } from './components/PlayRouteFallback';
 import { FavoritesProvider } from './context/FavoritesContext';
 import { ThemeProvider } from './context/ThemeContext';
-import { FavoritesPage } from './pages/FavoritesPage';
-import { GameDetailPage } from './pages/GameDetailPage';
 import { HomePage } from './pages/HomePage';
-import { InfoPage } from './pages/InfoPage';
-import { NotFoundPage } from './pages/NotFoundPage';
+
+const PlayGamePage = lazy(() => import('./pages/PlayGamePage'));
+const GameDetailPage = lazy(() =>
+  import('./pages/GameDetailPage').then((m) => ({ default: m.GameDetailPage }))
+);
+const FavoritesPage = lazy(() =>
+  import('./pages/FavoritesPage').then((m) => ({ default: m.FavoritesPage }))
+);
+const InfoPage = lazy(() =>
+  import('./pages/InfoPage').then((m) => ({ default: m.InfoPage }))
+);
+const NotFoundPage = lazy(() =>
+  import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage }))
+);
+
+function PageRouteFallback() {
+  return (
+    <div
+      role="status"
+      aria-label="Loading page"
+      className="mx-auto flex min-h-[320px] max-w-3xl items-center justify-center rounded-2xl border border-line bg-surface p-8 text-sm font-semibold text-ink-muted"
+    >
+      Loading…
+    </div>
+  );
+}
 
 export function AppRoutes() {
   return (
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<HomePage />} />
-        <Route path="/games/:slug" element={<GameDetailPage />} />
-        <Route path="/favorites" element={<FavoritesPage />} />
-        <Route path="/about" element={<InfoPage topic="about" />} />
-        <Route path="/contact" element={<InfoPage topic="contact" />} />
-        <Route path="/privacy" element={<InfoPage topic="privacy" />} />
-        <Route path="/terms" element={<InfoPage topic="terms" />} />
-        <Route path="*" element={<NotFoundPage />} />
+        <Route
+          path="/games/:slug"
+          element={
+            <Suspense fallback={<PageRouteFallback />}>
+              <GameDetailPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/play/:slug"
+          element={
+            <Suspense fallback={<PlayRouteFallback />}>
+              <PlayGamePage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/favorites"
+          element={
+            <Suspense fallback={<PageRouteFallback />}>
+              <FavoritesPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/about"
+          element={
+            <Suspense fallback={<PageRouteFallback />}>
+              <InfoPage topic="about" />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/contact"
+          element={
+            <Suspense fallback={<PageRouteFallback />}>
+              <InfoPage topic="contact" />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/privacy"
+          element={
+            <Suspense fallback={<PageRouteFallback />}>
+              <InfoPage topic="privacy" />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/terms"
+          element={
+            <Suspense fallback={<PageRouteFallback />}>
+              <InfoPage topic="terms" />
+            </Suspense>
+          }
+        />
+        <Route
+          path="*"
+          element={
+            <Suspense fallback={<PageRouteFallback />}>
+              <NotFoundPage />
+            </Suspense>
+          }
+        />
       </Route>
     </Routes>
   );
@@ -28,15 +108,13 @@ export function AppRoutes() {
 
 export function App() {
   return (
-    <MotionConfig reducedMotion="user">
-      <ThemeProvider>
-        <FavoritesProvider>
-          <BrowserRouter>
-            <AppRoutes />
-          </BrowserRouter>
-        </FavoritesProvider>
-      </ThemeProvider>
-    </MotionConfig>
+    <ThemeProvider>
+      <FavoritesProvider>
+        <BrowserRouter>
+          <AppRoutes />
+        </BrowserRouter>
+      </FavoritesProvider>
+    </ThemeProvider>
   );
 }
 

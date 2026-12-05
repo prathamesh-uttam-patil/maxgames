@@ -14,6 +14,7 @@ import { usePageMeta } from '../hooks/usePageMeta';
 import {
   filterGames,
   getFeaturedGames,
+  getOriginalGames,
   getPopularGames,
   getRecentlyAddedGames,
   getSpotlightGame,
@@ -101,6 +102,7 @@ export function HomePage() {
   }, [setSearchParams]);
 
   const spotlightGame = useMemo(() => getSpotlightGame(GAMES_CATALOGUE), []);
+  const originalGames = useMemo(() => getOriginalGames(GAMES_CATALOGUE), []);
   const featuredGames = useMemo(() => getFeaturedGames(GAMES_CATALOGUE, 3), []);
   const trendingGames = useMemo(() => getTrendingGames(GAMES_CATALOGUE, 4), []);
   const popularGames = useMemo(() => getPopularGames(GAMES_CATALOGUE, 4), []);
@@ -191,6 +193,23 @@ export function HomePage() {
         </section>
       ) : (
         <>
+          {originalGames.length > 0 ? (
+            <section aria-labelledby="originals-games-heading" className="space-y-5">
+              <SectionHeader
+                id="originals-games-heading"
+                title="MaxGames Originals"
+                subtitle="First-party HTML5 arcade games designed and maintained by MaxGames—playable right now."
+                accent="violet"
+              />
+              <GameGrid
+                games={originalGames}
+                favoriteIds={favoriteIds}
+                onToggleFavorite={handleToggleFavorite}
+                columns={4}
+              />
+            </section>
+          ) : null}
+
           {leadFeatured ? (
             <section aria-labelledby="featured-games-heading" className="space-y-5">
               <SectionHeader
@@ -275,7 +294,7 @@ export function HomePage() {
             <SectionHeader
               id="all-games-heading"
               title="All Games"
-              subtitle="Complete Phase 1 preview catalogue ordered deterministically."
+              subtitle="Complete discovery catalogue with 14 catalogue previews and playable MaxGames Originals."
               accent="violet"
               action={
                 <span className="inline-flex items-center rounded-full border border-line bg-surface px-3 py-1 text-xs font-bold tabular-nums text-ink-muted">

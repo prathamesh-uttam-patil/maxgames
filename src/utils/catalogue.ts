@@ -1,7 +1,24 @@
+import { hasRegisteredGame } from '../arcade/GameRegistry';
 import type { CategoryFilterValue } from '../data/categories';
+import { ensureArcadeGamesRegistered } from '../games/registerAllGames';
 import type { Game } from '../types/game';
 
+ensureArcadeGamesRegistered();
+
 const RANK_FALLBACK = 9999;
+
+export function isGamePlayable(game: Game): boolean {
+  return (
+    game.sourceStatus === 'playable' &&
+    game.playableIntegration?.kind === 'local-module' &&
+    typeof game.playableIntegration.entryPath === 'string' &&
+    hasRegisteredGame(game.playableIntegration.entryPath)
+  );
+}
+
+export function getOriginalGames(games: readonly Game[]): Game[] {
+  return games.filter((game) => game.isOriginal && isGamePlayable(game));
+}
 
 function compareByPopularity(a: Game, b: Game): number {
   const rankA = a.popularityRank ?? RANK_FALLBACK;

@@ -1,6 +1,17 @@
-import { ArrowLeft, Calendar, Gamepad2, Heart, Info, ShieldCheck } from 'lucide-react';
+import {
+  ArrowLeft,
+  Calendar,
+  Gamepad2,
+  Heart,
+  Info,
+  Play,
+  ShieldCheck,
+  Sparkles,
+  Trophy,
+} from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { getStoredHighScore } from '../arcade/ScoreManager';
 import { EmptyState } from '../components/EmptyState';
 import { GameGrid } from '../components/GameGrid';
 import { SectionHeader } from '../components/SectionHeader';
@@ -11,6 +22,7 @@ import {
   formatGameDate,
   getGameBySlug,
   getRelatedGames,
+  isGamePlayable,
 } from '../utils/catalogue';
 
 export function GameDetailPage() {
@@ -28,11 +40,18 @@ export function GameDetailPage() {
     [game]
   );
 
+  const playable = game ? isGamePlayable(game) : false;
+  const personalBest = playable && game ? getStoredHighScore(game.id) : 0;
+
   usePageMeta(
-    game ? `${game.title} — Catalogue Preview | MaxGames` : 'Game Not Found | MaxGames',
+    game
+      ? playable
+        ? `${game.title} — Play Now | MaxGames`
+        : `${game.title} — Catalogue Preview | MaxGames`
+      : 'Game Not Found | MaxGames',
     game
       ? `${game.title} (${game.category}): ${game.description}`
-      : 'No matching game was found in the MaxGames Phase 1 catalogue.'
+      : 'No matching game was found in the MaxGames catalogue.'
   );
 
   if (!game) {
@@ -107,6 +126,12 @@ export function GameDetailPage() {
           <div className="space-y-6 lg:col-span-5">
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-2">
+                {game.isOriginal ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1 text-xs font-extrabold text-on-accent">
+                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                    MaxGames Originals
+                  </span>
+                ) : null}
                 <Link
                   to={`/?category=${encodeURIComponent(game.category)}`}
                   className="rounded-full bg-surface-subtle px-3 py-1 text-xs font-bold text-ink no-underline transition-colors hover:bg-accent hover:text-on-accent"
@@ -115,14 +140,12 @@ export function GameDetailPage() {
                 </Link>
                 <span
                   className={`rounded-full px-3 py-1 text-xs font-bold ${
-                    game.sourceStatus === 'playable'
+                    playable
                       ? 'bg-lime text-on-lime'
                       : 'border border-line text-ink-muted'
                   }`}
                 >
-                  {game.sourceStatus === 'playable'
-                    ? 'Verified Playable'
-                    : 'Catalogue Preview Only'}
+                  {playable ? 'Verified Playable' : 'Catalogue Preview Only'}
                 </span>
               </div>
 
@@ -136,6 +159,16 @@ export function GameDetailPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
+              {playable ? (
+                <Link
+                  to={`/play/${game.slug}`}
+                  className="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-extrabold text-on-accent no-underline transition-colors hover:bg-accent-hover"
+                >
+                  <Play className="h-4 w-4 fill-current" aria-hidden="true" />
+                  Play Now
+                </Link>
+              ) : null}
+
               <button
                 type="button"
                 onClick={() => handleToggleFavorite(game.id)}
@@ -159,9 +192,26 @@ export function GameDetailPage() {
               </button>
             </div>
 
-            {game.sourceStatus === 'playable' && game.playableIntegration ? (
-              <div className="rounded-xl border border-line bg-surface-subtle p-4 text-sm text-ink">
-                Verified playable runtime slot reserved for Phase 2 integration.
+            {playable ? (
+              <div className="rounded-xl border border-line bg-surface-subtle p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                  <div className="flex items-start gap-2.5">
+                    <Gamepad2 className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                    <div className="space-y-1">
+                      <p className="font-bold text-ink">First-Party Arcade Runtime</p>
+                      <p className="text-ink-muted">
+                        Playable directly in your browser with keyboard or touch controls and
+                        synthesized Web Audio.
+                      </p>
+                    </div>
+                  </div>
+                  {personalBest > 0 ? (
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-lime px-3 py-1 text-xs font-extrabold tabular-nums text-on-lime">
+                      <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
+                      Best: {personalBest.toLocaleString('en-US')}
+                    </span>
+                  ) : null}
+                </div>
               </div>
             ) : (
               <div className="rounded-xl border border-line bg-surface-subtle p-4">

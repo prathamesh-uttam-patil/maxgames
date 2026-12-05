@@ -1,8 +1,8 @@
-import { ArrowUpRight, Gamepad2, Heart } from 'lucide-react';
+import { ArrowUpRight, Gamepad2, Heart, Play } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Game } from '../types/game';
-import { formatGameDate } from '../utils/catalogue';
+import { formatGameDate, isGamePlayable } from '../utils/catalogue';
 
 export interface GameCardProps {
   game: Game;
@@ -24,8 +24,8 @@ export function GameCard({
 
   const isFeaturedLead = variant === 'featured-lead';
   const isFeaturedCompact = variant === 'featured-compact';
-  const statusLabel =
-    game.sourceStatus === 'playable' ? 'Playable' : 'Catalogue Preview';
+  const playable = isGamePlayable(game);
+  const statusLabel = playable ? 'Playable' : 'Catalogue Preview';
 
   const favoriteButton = (
     <button
@@ -92,7 +92,7 @@ export function GameCard({
                 </span>
                 <span
                   className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                    game.sourceStatus === 'playable'
+                    playable
                       ? 'bg-lime text-on-lime'
                       : 'border border-line text-ink-muted'
                   }`}
@@ -151,6 +151,11 @@ export function GameCard({
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
           />
         )}
+        {game.isOriginal ? (
+          <span className="absolute top-3 left-3 rounded-full bg-accent px-2.5 py-1 text-[11px] font-extrabold text-on-accent">
+            MaxGames Originals
+          </span>
+        ) : null}
       </Link>
 
       <div className="flex min-w-0 flex-1 flex-col justify-between">
@@ -173,23 +178,39 @@ export function GameCard({
           </p>
         </Link>
 
-        <div className="flex items-center justify-between gap-2 px-4 pt-2 pb-4">
-          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-            <span className="rounded-full bg-surface-subtle px-2.5 py-1 text-xs font-semibold text-ink">
-              {game.category}
-            </span>
-            <span
-              className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                game.sourceStatus === 'playable'
-                  ? 'bg-lime text-on-lime'
-                  : 'border border-line text-ink-muted'
-              }`}
-            >
-              {statusLabel}
-            </span>
+        <div>
+          <div className="flex items-center justify-between gap-2 px-4 pt-2 pb-4">
+            <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+              <span className="rounded-full bg-surface-subtle px-2.5 py-1 text-xs font-semibold text-ink">
+                {game.category}
+              </span>
+              <span
+                className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                  playable
+                    ? 'bg-lime text-on-lime'
+                    : 'border border-line text-ink-muted'
+                }`}
+              >
+                {statusLabel}
+              </span>
+            </div>
+
+            {favoriteButton}
           </div>
 
-          {favoriteButton}
+          {playable ? (
+            <div className="px-4 pb-4">
+              <Link
+                to={`/play/${game.slug}`}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-3.5 py-2 text-xs font-bold text-on-accent no-underline transition-colors hover:bg-accent-hover"
+              >
+                <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                <span>
+                  Play Now<span className="sr-only"> {game.title}</span>
+                </span>
+              </Link>
+            </div>
+          ) : null}
         </div>
       </div>
     </article>

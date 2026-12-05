@@ -7,6 +7,7 @@ import hexboundTacticsArt from '../assets/games/hexbound-tactics.svg';
 import kineticPinballArt from '../assets/games/kinetic-pinball.svg';
 import mossAndMortarArt from '../assets/games/moss-and-mortar.svg';
 import nebulaDriftArt from '../assets/games/nebula-drift.svg';
+import neonDriftArt from '../assets/games/neon-drift.svg';
 import prismCascadeArt from '../assets/games/prism-cascade.svg';
 import skylineDashArt from '../assets/games/skyline-dash.svg';
 import starfallBastionArt from '../assets/games/starfall-bastion.svg';
@@ -15,10 +16,38 @@ import voltBreakerArt from '../assets/games/volt-breaker.svg';
 import type { Game } from '../types/game';
 
 /**
- * Centralized Phase 1 game catalogue (14 typed entries).
- * All Phase 1 games use `sourceStatus: 'catalogue-only'` without simulated gameplay.
+ * Centralized MaxGames catalogue:
+ * - 14 preserved Phase 1 entries (`sourceStatus: 'catalogue-only'`)
+ * - 1 verified first-party MaxGames Original (`Neon Drift`, `sourceStatus: 'playable'`)
  */
 export const GAMES_CATALOGUE: readonly Game[] = [
+  {
+    id: 'mg-orig-01',
+    slug: 'neon-drift',
+    title: 'Neon Drift',
+    description:
+      'Pilot an agile interceptor down a high-speed neon highway, dodging coral hazards while gathering lime energy cells.',
+    category: 'Arcade',
+    thumbnail: neonDriftArt,
+    aspectRatio: '4/3',
+    featured: false,
+    trending: false,
+    popularityRank: 15,
+    addedAt: '2026-12-05',
+    sourceStatus: 'playable',
+    isOriginal: true,
+    assetLicense: 'MaxGames Originals first-party vector artwork & engine',
+    instructions: [
+      'Use WASD, Arrow keys, or the on-screen directional pad to steer smoothly across five highway lanes.',
+      'Collect lime energy cells to build up to x5 combo multipliers and recharge shield energy.',
+      'Avoid coral barriers, interceptor drones, and surging mines as highway speed ramps upward.',
+    ],
+    playableIntegration: {
+      kind: 'local-module',
+      entryPath: 'neon-drift',
+      attribution: 'MaxGames Originals',
+    },
+  },
   {
     id: 'mg-01',
     slug: 'nebula-drift',

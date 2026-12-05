@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import { ArrowDown, ArrowUpRight, Gamepad2, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -14,12 +13,7 @@ export function Hero({ spotlightGame }: HeroProps) {
   return (
     <section aria-labelledby="hero-heading" className="pt-2 pb-4 sm:pt-4 sm:pb-6">
       <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, ease: 'easeOut' }}
-          className="space-y-6 lg:col-span-6"
-        >
+        <div className="animate-hero-enter space-y-6 lg:col-span-6">
           <div className="space-y-4">
             <h1
               id="hero-heading"
@@ -59,14 +53,9 @@ export function Hero({ spotlightGame }: HeroProps) {
             </li>
             <li className="rounded-full bg-coral px-3 py-1 text-on-coral">Zero ad clutter</li>
           </ul>
-        </motion.div>
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.34, delay: 0.05, ease: 'easeOut' }}
-          className="lg:col-span-6"
-        >
+        <div className="animate-hero-card lg:col-span-6">
           <article className="group overflow-hidden rounded-2xl border border-line bg-surface transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-accent">
             <Link to={`/games/${spotlightGame.slug}`} className="block no-underline">
               <div className="relative aspect-[16/9] w-full overflow-hidden bg-surface-subtle">
@@ -117,7 +106,7 @@ export function Hero({ spotlightGame }: HeroProps) {
               </div>
             </Link>
           </article>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

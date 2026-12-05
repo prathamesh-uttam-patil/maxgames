@@ -35,6 +35,7 @@ export interface Game {
   addedAt: string;
   sourceStatus: GameSourceStatus;
   assetLicense: string;
+  isOriginal?: boolean;
   instructions?: readonly string[];
   playableIntegration?: PlayableIntegration;
 }

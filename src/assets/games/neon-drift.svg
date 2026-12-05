@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" fill="none">
+  <defs>
+    <linearGradient id="neon-bg" x1="0" y1="0" x2="0" y2="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#14141b" />
+      <stop offset="55%" stop-color="#1d1838" />
+      <stop offset="100%" stop-color="#14141b" />
+    </linearGradient>
+    <linearGradient id="neon-rail" x1="0" y1="0" x2="0" y2="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7955e8" />
+      <stop offset="100%" stop-color="#a48aff" />
+    </linearGradient>
+    <linearGradient id="neon-jet" x1="400" y1="450" x2="400" y2="575" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#b7ed50" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#7955e8" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#neon-bg)" />
+  <line x1="125" y1="0" x2="125" y2="600" stroke="url(#neon-rail)" stroke-width="6" />
+  <line x1="675" y1="0" x2="675" y2="600" stroke="url(#neon-rail)" stroke-width="6" />
+  <line x1="262" y1="0" x2="262" y2="600" stroke="#343440" stroke-width="2" stroke-dasharray="22 22" />
+  <line x1="400" y1="0" x2="400" y2="600" stroke="#a48aff" stroke-opacity="0.32" stroke-width="2" stroke-dasharray="22 22" />
+  <line x1="538" y1="0" x2="538" y2="600" stroke="#343440" stroke-width="2" stroke-dasharray="22 22" />
+
+  <rect x="165" y="130" width="96" height="32" rx="10" fill="#ff806f" />
+  <rect x="180" y="139" width="66" height="14" rx="5" fill="#14141b" />
+  <rect x="445" y="215" width="110" height="32" rx="10" fill="#ff806f" />
+  <rect x="462" y="224" width="76" height="14" rx="5" fill="#14141b" />
+
+  <circle cx="332" cy="185" r="22" fill="#b7ed50" fill-opacity="0.22" />
+  <polygon points="332,167 347,185 332,203 317,185" fill="#b7ed50" />
+  <circle cx="595" cy="360" r="20" fill="#b7ed50" fill-opacity="0.22" />
+  <polygon points="595,344 608,360 595,376 582,360" fill="#b7ed50" />
+
+  <path d="M385 454 L415 454 L424 575 L376 575 Z" fill="url(#neon-jet)" />
+  <g transform="translate(400 412)">
+    <polygon points="0,-54 34,26 14,14 0,34 -14,14 -34,26" fill="#20202a" stroke="#a48aff" stroke-width="4" stroke-linejoin="round" />
+    <polygon points="0,-34 11,8 0,2 -11,8" fill="#b7ed50" />
+    <circle cx="-18" cy="18" r="4" fill="#ff806f" />
+    <circle cx="18" cy="18" r="4" fill="#ff806f" />
+  </g>
+</svg>

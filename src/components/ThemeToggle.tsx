@@ -19,7 +19,7 @@ export function ThemeToggle() {
     <div
       role="group"
       aria-label={`Color theme (current: ${mode}, resolved: ${resolvedTheme})`}
-      className="inline-flex items-center rounded-full border border-line bg-surface-subtle p-1"
+      className="inline-flex shrink-0 items-center rounded-full border border-line bg-surface-subtle p-0.5 sm:p-1"
     >
       {THEME_OPTIONS.map(({ mode: optionMode, label, Icon }) => {
         const isActive = mode === optionMode;
@@ -31,7 +31,7 @@ export function ThemeToggle() {
             aria-pressed={isActive}
             aria-label={`Use ${label} theme`}
             title={`${label} theme`}
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1.5 text-xs font-semibold transition-colors sm:px-2.5 ${
               isActive
                 ? 'bg-accent text-on-accent'
                 : 'text-ink-muted hover:text-ink'

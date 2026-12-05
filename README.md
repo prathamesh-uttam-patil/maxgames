@@ -1,27 +1,33 @@
-# MaxGames (Phase 1)
+# MaxGames (Phase 1 + Phase 2 Originals Foundation)
 
-**MaxGames** is a browser-game discovery platform built for fast browsing, clean typography, and honest preview presentation across desktop, tablet, and mobile viewports.
+**MaxGames** is a browser-game discovery platform built for fast browsing, clean typography, honest preview presentation, and original first-party HTML5 Canvas arcade games (**MaxGames Originals**) across desktop, tablet, and mobile viewports.
 
 ---
 
 ## Product Overview
 
-Many browser-game portals suffer from cluttered layouts, misleading play buttons, and inconsistent cards. Phase 1 establishes the editorial discovery frontend for MaxGames:
+MaxGames combines an editorial browser-game discovery storefront with an isolated first-party 2D arcade runtime:
 
-- Curated discovery shelves (**Featured Spotlight**, **Featured Games**, **Trending Games**, **Popular Games**, **Recently Added**, and **All Games**) backed by a centralized, deterministic 14-title catalogue.
+- **MaxGames Originals:** Playable first-party HTML5 Canvas games starting with **Neon Drift** (`/play/neon-drift`), featuring keyboard + responsive touch controls, original synthesized Web Audio SFX & background pulse, pause/restart lifecycle, and local personal-best persistence.
+- **Discovery Catalogue:** All 14 curated catalogue-only discovery entries (`Nebula Drift` through `Breezy Court`) preserved alongside **Neon Drift** (`15` total titles) across **Featured Spotlight**, **MaxGames Originals**, **Featured Games**, **Trending Games**, **Popular Games**, **Recently Added**, and **All Games**.
 - Real-time URL-synced title search and category filtering (`AND` logic across query + category).
-- Dedicated game preview pages (`/games/:slug`) with artwork provenance, game overview notes, and related games.
+- Dedicated game pages (`/games/:slug`) with honest status badges (`Verified Playable` with a **Play Now** action vs `Catalogue Preview Only`).
 - Client-side favourites saved in browser `localStorage` and synchronized across views and open tabs.
 - Light, Dark, and System theme modes with pre-hydration theme resolution and WCAG 2.2 AA checked palette tokens.
 
 ## Features
 
-- **Centralized Catalogue (`14` entries):** Typed entries in `src/data/games.ts` across 8 genres (`Action`, `Adventure`, `Arcade`, `Casual`, `Puzzle`, `Racing`, `Sports`, `Strategy`), each paired with local SVG cover artwork.
+- **Shared Arcade Runtime (`src/arcade/`):**
+  - `GameEngine`: Explicit state machine (`loading | ready | playing | paused | game-over | error`), visibility auto-pause, throttled React HUD updates, error containment, and clean resource teardown.
+  - `GameLoop`: `requestAnimationFrame` driver with delta-time clamping (`<= 0.05s`) and duplicate-loop protection.
+  - `InputManager`: Scoped keyboard (`WASD`, Arrow keys, `Escape` / `P` pause) + virtual touch direction pad state with blur/visibility cleanup.
+  - `AudioManager`: Gesture-unlocked Web Audio synthesizer with master volume, mute persistence (`maxgames:arcade-audio`), procedural tones/noise bursts, and safe no-op fallback when AudioContext is unavailable.
+  - `ScoreManager` & `Collision`: Per-game persistent personal best (`maxgames:highscore:<gameId>`) via `storage.ts`, plus reusable 2D intersection math (`Rect`, `Circle`).
+  - `CanvasRenderer` & `GameRegistry`: HiDPI (`devicePixelRatio <= 2`) aspect-safe canvas scaling and verified `local-module` lookup (`isGamePlayable` ensures only genuinely registered games show **Play Now**).
+  - Shared React host UI (`src/arcade/components/`): Error boundary, HUD bar, title/pause/error/game-over overlays, and non-overlapping touch controls (`GameControls`).
+- **Centralized Catalogue (`15` entries):** Typed entries in `src/data/games.ts` (`14` Phase 1 `catalogue-only` entries + `1` playable **MaxGames Original**: `Neon Drift`).
 - **Deterministic Filtering & Shelves:** Case-insensitive title search combined with category chips (`All Categories` + 8 genres), `Reset filters`, and accessible empty-state recovery.
-- **Persistent Favourites:** `FavoritesContext` keeps `HomePage`, `GameDetailPage`, `FavoritesPage`, `Navbar`, and `MobileNavigation` in sync, sanitizes malformed or outdated `localStorage` data, handles restricted/unavailable storage gracefully, and syncs across browser tabs via `StorageEvent`.
-- **Theme Engine:** Supports `System`, `Light`, and `Dark` modes via `ThemeContext` and CSS custom properties (`src/styles/tokens.css`), responding to live OS color-scheme changes and cross-tab theme updates.
-- **Accessibility & Reduced Motion:** Skip-to-content link, keyboard-accessible mobile dialog with focus management and `Escape` restoration, visible `:focus-visible` indicators, `aria-pressed` states, `aria-live="polite"` counts, semantic landmarks/headings, and `@media (prefers-reduced-motion: reduce)` support.
-- **Per-Route Metadata & 404 Handling:** Dynamic `document.title`, meta descriptions, invalid-slug recovery on `/games/:slug`, and a dedicated fallback route (`*`).
+- **Persistent Favourites & Themes:** `FavoritesContext` and `ThemeContext` sync across views and open tabs via `StorageEvent`, handle corrupted/restricted storage safely, and keep per-route titles/metadata updated.
 
 ## Tech Stack
 
@@ -29,7 +35,7 @@ Many browser-game portals suffer from cluttered layouts, misleading play buttons
 - **Build Tool:** Vite 7
 - **Routing:** React Router DOM 7
 - **Styling:** Tailwind CSS v4 (`@tailwindcss/vite`) + token CSS variables
-- **Icons & Motion:** Lucide React + Framer Motion (`<MotionConfig reducedMotion="user">`)
+- **Icons & Motion:** Lucide React + CSS animations & transitions (`prefers-reduced-motion` aware)
 - **Testing & Linting:** Vitest, Testing Library (`@testing-library/react`, `@testing-library/jest-dom`), ESLint 9, TypeScript compiler (`tsc`)
 
 ## Installation
@@ -75,21 +81,25 @@ maxgames/
 ├── index.html                   # Document metadata + pre-hydration theme script
 ├── public/
 │   ├── _redirects               # Netlify / Cloudflare Pages SPA rewrite rule
-│   └── favicon.svg              # Vector favicon
+│   ├── favicon.svg              # Vector favicon
+│   └── robots.txt               # Search crawler directives
 ├── vercel.json                  # Vercel SPA rewrite configuration
 ├── src/
-│   ├── __tests__/               # Automated route, filter, theme, storage & favourites tests
-│   ├── assets/games/            # 14 local vector cover artworks (.svg)
-│   ├── components/              # Navbar, MobileNavigation, Hero, CategorySection, GameCard, Footer, etc.
+│   ├── __tests__/               # Automated route, filter, arcade core, Neon Drift, storage & theme tests
+│   ├── arcade/                  # Shared HTML5 Canvas engine, loop, input, audio, collision, registry & React host UI
+│   │   └── components/          # GameHost, PlayStageLayout, GameCanvas, GameHUD, GameMenu, GameOverlay, GameOverScreen, GameControls
+│   ├── assets/games/            # 15 local vector cover artworks (.svg)
+│   ├── components/              # Navbar, MobileNavigation, Hero, CategorySection, GameCard, PlayRouteFallback, Footer, etc.
 │   ├── context/                 # ThemeContext, FavoritesContext & storage/sanitization helpers
-│   ├── data/                    # categories.ts & games.ts (14 Phase 1 entries)
+│   ├── data/                    # categories.ts & games.ts (14 catalogue previews + Neon Drift)
+│   ├── games/                   # First-party MaxGames Originals (`neon-drift/`, `registerAllGames.ts`)
 │   ├── hooks/                   # useTheme, useFavorites, usePageMeta
-│   ├── pages/                   # HomePage, GameDetailPage, FavoritesPage, InfoPage, NotFoundPage
+│   ├── pages/                   # HomePage, GameDetailPage, PlayGamePage, FavoritesPage, InfoPage, NotFoundPage
 │   ├── styles/                  # tokens.css (Light & Dark CSS design tokens)
 │   ├── test/                    # Vitest setup (jsdom + storage fallback)
 │   ├── types/                   # TypeScript domain interfaces
-│   ├── utils/                   # Deterministic catalogue selectors & safe localStorage wrappers
-│   ├── App.tsx                  # Providers + BrowserRouter / AppRoutes
+│   ├── utils/                   # Deterministic catalogue selectors, playability gate & safe localStorage wrappers
+│   ├── App.tsx                  # Providers + BrowserRouter / AppRoutes (route-level lazy splitting)
 │   ├── index.css                # Tailwind v4 entry, @theme inline, focus & reduced-motion styles
 │   └── main.tsx                 # Client entry point
 ├── eslint.config.js
@@ -99,10 +109,10 @@ maxgames/
 └── vitest.config.ts
 ```
 
-## Current Phase 1 Limitations
+## Current Scope & Limitations
 
-- **Catalogue-Only Entries:** All 14 games carry `sourceStatus: "catalogue-only"`. Phase 1 intentionally includes **no interactive mini-games, playable canvases, or external `iframe` embeds**.
-- **Client-Side Persistence Only:** There is no backend, database, user account system, or analytics pipeline. Saved favourites (`maxgames:favorites`) and theme settings (`maxgames:theme-mode`) persist per browser profile via `localStorage`.
+- **First-Party Playable Scope (Milestone F):** **Neon Drift** is live and playable at `/play/neon-drift`; the remaining 14 catalogue entries carry `sourceStatus: "catalogue-only"` with no external `iframe` embeds or simulated gameplay.
+- **Client-Side Persistence Only:** There is no backend, user account system, or global leaderboard. Saved favourites (`maxgames:favorites`), audio preferences (`maxgames:arcade-audio`), theme settings (`maxgames:theme-mode`), and personal best scores (`maxgames:highscore:<gameId>`) persist locally per browser profile.
 - **Informational & Legal Drafts:** `/contact`, `/privacy`, and `/terms` intentionally display `[Draft — pending verification]` / `[Draft — pending legal review]` placeholders where real company identity, contact channels, or legal review are not yet published.
 
 ## Deployment Instructions

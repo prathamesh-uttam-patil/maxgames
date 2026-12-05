@@ -1,7 +1,6 @@
-import { fireEvent, render, screen, waitForElementToBeRemoved } from '@testing-library/react';
-import { MotionConfig } from 'framer-motion';
+import { fireEvent, render, screen, waitForElementToBeRemoved, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { AppRoutes } from '../App';
 import { EmptyState } from '../components/EmptyState';
 import { FavoritesProvider } from '../context/FavoritesContext';
@@ -9,20 +8,18 @@ import { ThemeProvider } from '../context/ThemeContext';
 
 function renderHome(initialPath = '/') {
   return render(
-    <MotionConfig reducedMotion="user">
-      <ThemeProvider>
-        <FavoritesProvider>
-          <MemoryRouter initialEntries={[initialPath]}>
-            <AppRoutes />
-          </MemoryRouter>
-        </FavoritesProvider>
-      </ThemeProvider>
-    </MotionConfig>
+    <ThemeProvider>
+      <FavoritesProvider>
+        <MemoryRouter initialEntries={[initialPath]}>
+          <AppRoutes />
+        </MemoryRouter>
+      </FavoritesProvider>
+    </ThemeProvider>
   );
 }
 
 describe('MaxGames homepage discovery & filtering (Milestone C)', () => {
-  it('renders hero, curated shelves, all-games grid, and zero iframes', () => {
+  it('renders hero, MaxGames Originals, curated shelves, all-games grid (15 titles), and zero iframes', () => {
     const { container } = renderHome();
 
     expect(screen.queryByText(/milestone a/i)).not.toBeInTheDocument();
@@ -31,12 +28,16 @@ describe('MaxGames homepage discovery & filtering (Milestone C)', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: /less scrolling\.\s*more playing\./i })
     ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: /maxgames originals/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: /featured games/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: /trending games/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: /popular games/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: /recently added/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: /all games/i })).toBeInTheDocument();
-    expect(screen.getByText('14 titles')).toBeInTheDocument();
+    expect(screen.getByText('15 titles')).toBeInTheDocument();
+    expect(
+      screen.getAllByRole('link', { name: /play now\s+neon drift/i })[0]
+    ).toHaveAttribute('href', '/play/neon-drift');
     expect(screen.queryByRole('button', { name: /^play$/i })).not.toBeInTheDocument();
   });
 
@@ -87,9 +88,33 @@ describe('MaxGames homepage discovery & filtering (Milestone C)', () => {
     expect(dialog).toBeInTheDocument();
     expect(dialog).toHaveAttribute('aria-modal', 'true');
 
+    // Tab wraps smoothly inside dialog and Escape restores focus to trigger
+    const closeBtn = within(dialog).getByRole('button', { name: /close navigation menu/i });
+    closeBtn.focus();
+    fireEvent.keyDown(window, { key: 'Tab', shiftKey: true });
+    expect(dialog.contains(document.activeElement)).toBe(true);
+
     fireEvent.keyDown(window, { key: 'Escape' });
     await waitForElementToBeRemoved(dialog);
     expect(menuButton).toHaveFocus();
+
+    // Respect prefers-reduced-motion by dismissing immediately without exit timer delay
+    const mmSpy = vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
+      matches: query.includes('prefers-reduced-motion'),
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: () => false,
+    }));
+    fireEvent.click(menuButton);
+    expect(screen.getByRole('dialog', { name: /mobile navigation/i })).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog', { name: /mobile navigation/i })).not.toBeInTheDocument();
+    expect(menuButton).toHaveFocus();
+    mmSpy.mockRestore();
 
     const footerExplore = screen.getByRole('navigation', { name: /explore links/i });
     const footerInfo = screen.getByRole('navigation', { name: /company and legal links/i });

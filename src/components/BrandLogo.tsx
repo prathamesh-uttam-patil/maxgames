@@ -4,7 +4,7 @@ export function BrandLogo() {
   return (
     <Link
       to="/"
-      className="inline-flex items-center gap-2.5 rounded-lg py-1 pr-2 no-underline transition-opacity hover:opacity-90"
+      className="inline-flex shrink-0 items-center gap-2 rounded-lg py-1 pr-1 no-underline transition-opacity hover:opacity-90 sm:gap-2.5 sm:pr-2"
       aria-label="MaxGames home"
     >
       <svg
@@ -13,7 +13,7 @@ export function BrandLogo() {
         viewBox="0 0 64 64"
         fill="none"
         aria-hidden="true"
-        className="shrink-0"
+        className="h-7 w-7 shrink-0 sm:h-8 sm:w-8"
       >
         <rect width="64" height="64" rx="16" fill="var(--accent-primary)" />
         <path
@@ -32,7 +32,7 @@ export function BrandLogo() {
         />
         <circle cx="48.5" cy="43.5" r="4" fill="var(--accent-coral)" />
       </svg>
-      <span className="font-display text-lg font-extrabold tracking-tight text-ink">
+      <span className="font-display text-base font-extrabold tracking-tight whitespace-nowrap text-ink sm:text-lg">
         MAX<span className="text-accent">GAMES</span>
       </span>
     </Link>

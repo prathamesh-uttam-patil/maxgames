@@ -1,7 +1,8 @@
 import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { describe, expect, it, vi } from 'vitest';
 import { AppRoutes } from '../App';
+import { PlayRouteFallback } from '../components/PlayRouteFallback';
 import { FavoritesProvider } from '../context/FavoritesContext';
 import { ThemeProvider } from '../context/ThemeContext';
 
@@ -17,40 +18,58 @@ function renderAt(path: string) {
   );
 }
 
-describe('Phase 1 routing and catalogue detail pages', () => {
-  it('renders homepage at /', () => {
+describe('Phase 1 + Phase 2 routing and lazy route geometry', () => {
+  it('renders homepage synchronously at /', () => {
     renderAt('/');
     expect(
-      screen.getByRole('heading', { level: 1, name: /less scrolling\. more playing\./i })
+      screen.getByRole('heading', { level: 1, name: /less scrolling\.\s*more playing\./i })
     ).toBeInTheDocument();
     expect(document.title).toBe('MaxGames — Less scrolling. More playing.');
   });
 
-  it('renders full game detail view at /games/:slug with honest preview status and related games', () => {
+  it('renders full game detail view at /games/:slug lazily with honest preview status and related games', async () => {
     renderAt('/games/nebula-drift');
-    expect(screen.getByRole('heading', { level: 1, name: 'Nebula Drift' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Nebula Drift' })
+    ).toBeInTheDocument();
     expect(document.title).toBe('Nebula Drift — Catalogue Preview | MaxGames');
     expect(screen.getByText(/catalogue preview only/i)).toBeInTheDocument();
     expect(screen.getByText('Honest Catalogue Preview')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: /game overview & controls/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: /related games/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 2, name: /game overview & controls/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 2, name: /related games/i })
+    ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^play$/i })).not.toBeInTheDocument();
   });
 
-  it('handles invalid game slugs gracefully on /games/:slug', () => {
+  it('handles invalid game slugs gracefully on /games/:slug', async () => {
     renderAt('/games/invalid-game-slug');
-    expect(screen.getByRole('heading', { level: 1, name: /game not found/i })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /game not found/i })
+    ).toBeInTheDocument();
     expect(document.title).toBe('Game Not Found | MaxGames');
     expect(screen.getByText(/invalid-game-slug/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /browse all games/i })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: /browse all games/i })).toHaveAttribute(
+      'href',
+      '/'
+    );
   });
 
-  it('renders favorites route at /favorites with empty state CTA when none are saved', () => {
+  it('renders favorites route at /favorites lazily with empty state CTA when none are saved', async () => {
     renderAt('/favorites');
-    expect(screen.getByRole('heading', { level: 1, name: /your favorites/i })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /your favorites/i })
+    ).toBeInTheDocument();
     expect(document.title).toBe('Your Favorites | MaxGames');
-    expect(screen.getByRole('heading', { level: 2, name: /no favorite games yet/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /browse games/i })).toHaveAttribute('href', '/');
+    expect(
+      screen.getByRole('heading', { level: 2, name: /no favorite games yet/i })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /browse games/i })).toHaveAttribute(
+      'href',
+      '/'
+    );
   });
 
   it.each([
@@ -58,15 +77,113 @@ describe('Phase 1 routing and catalogue detail pages', () => {
     ['/contact', /get in touch with the maxgames team/i, 'Contact | MaxGames'],
     ['/privacy', /how maxgames phase 1 handles browser data/i, 'Privacy Policy | MaxGames'],
     ['/terms', /maxgames phase 1 terms overview/i, 'Terms of Use | MaxGames'],
-  ])('renders informational route %s with honest content', (route, headingPattern, expectedTitle) => {
-    renderAt(route);
-    expect(screen.getByRole('heading', { level: 1, name: headingPattern })).toBeInTheDocument();
-    expect(document.title).toBe(expectedTitle);
+  ])(
+    'renders lazy informational route %s with honest content',
+    async (route, headingPattern, expectedTitle) => {
+      renderAt(route);
+      expect(
+        await screen.findByRole('heading', { level: 1, name: headingPattern })
+      ).toBeInTheDocument();
+      expect(document.title).toBe(expectedTitle);
+    }
+  );
+
+  it('renders Neon Drift detail page with Verified Playable badge and Play Now launch link', async () => {
+    renderAt('/games/neon-drift');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Neon Drift' })
+    ).toBeInTheDocument();
+    expect(document.title).toBe('Neon Drift — Play Now | MaxGames');
+    expect(screen.getByText('Verified Playable')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /play now/i })).toHaveAttribute(
+      'href',
+      '/play/neon-drift'
+    );
   });
 
-  it('renders custom 404 page on unknown routes', () => {
+  it('renders structural PlayRouteFallback mirroring /play/:slug geometry cleanly', () => {
+    render(
+      <MemoryRouter initialEntries={['/play/neon-drift']}>
+        <Routes>
+          <Route path="/play/:slug" element={<PlayRouteFallback />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(
+      screen.getByRole('link', { name: /back to neon drift/i })
+    ).toHaveAttribute('href', '/games/neon-drift');
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Neon Drift' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 2, name: /how to play/i })
+    ).toBeInTheDocument();
+    expect(screen.getByText(/loading arcade runtime/i)).toBeInTheDocument();
+  });
+
+  it('launches Neon Drift on /play/neon-drift and guards catalogue-only or unknown play routes', async () => {
+    const ctx = {
+      setTransform: vi.fn(),
+      clearRect: vi.fn(),
+      fillRect: vi.fn(),
+      beginPath: vi.fn(),
+      moveTo: vi.fn(),
+      lineTo: vi.fn(),
+      closePath: vi.fn(),
+      arc: vi.fn(),
+      roundRect: vi.fn(),
+      fill: vi.fn(),
+      stroke: vi.fn(),
+      save: vi.fn(),
+      restore: vi.fn(),
+      translate: vi.fn(),
+      rotate: vi.fn(),
+      setLineDash: vi.fn(),
+      createLinearGradient: () => ({ addColorStop: vi.fn() }),
+    } as unknown as CanvasRenderingContext2D;
+    const ctxSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockImplementation(() => ctx);
+
+    const playRender = renderAt('/play/neon-drift');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Neon Drift' })
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByRole('button', { name: /start game/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: /back to neon drift/i })
+    ).toHaveAttribute('href', '/games/neon-drift');
+    playRender.unmount();
+
+    const previewOnlyRender = renderAt('/play/nebula-drift');
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: /nebula drift is a catalogue preview/i,
+      })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /view game details/i })).toHaveAttribute(
+      'href',
+      '/games/nebula-drift'
+    );
+    previewOnlyRender.unmount();
+
+    renderAt('/play/unknown-slug-x');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /playable game not found/i })
+    ).toBeInTheDocument();
+
+    ctxSpy.mockRestore();
+  });
+
+  it('renders custom 404 page lazily on unknown routes', async () => {
     renderAt('/this-route-does-not-exist');
-    expect(screen.getByRole('heading', { level: 1, name: /page not found/i })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /page not found/i })
+    ).toBeInTheDocument();
     expect(document.title).toBe('Page Not Found | MaxGames');
   });
 });
