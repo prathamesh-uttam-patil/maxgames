@@ -15,13 +15,13 @@ import {
 } from '../utils/catalogue';
 
 describe('MaxGames catalogue and deterministic selectors', () => {
-  it('preserves all 14 catalogue-only Phase 1 games alongside verified playable MaxGames Originals (15 total)', () => {
-    expect(GAMES_CATALOGUE).toHaveLength(15);
+  it('preserves all 14 catalogue-only Phase 1 games alongside verified playable MaxGames Originals (16 total)', () => {
+    expect(GAMES_CATALOGUE).toHaveLength(16);
 
     const ids = new Set(GAMES_CATALOGUE.map((game) => game.id));
     const slugs = new Set(GAMES_CATALOGUE.map((game) => game.slug));
-    expect(ids.size).toBe(15);
-    expect(slugs.size).toBe(15);
+    expect(ids.size).toBe(16);
+    expect(slugs.size).toBe(16);
 
     const catalogueOnly = GAMES_CATALOGUE.filter(
       (game) => game.sourceStatus === 'catalogue-only'
@@ -31,10 +31,12 @@ describe('MaxGames catalogue and deterministic selectors', () => {
     );
 
     expect(catalogueOnly).toHaveLength(14);
-    expect(playable).toHaveLength(1);
-    expect(playable[0]?.slug).toBe('neon-drift');
-    expect(playable[0]?.isOriginal).toBe(true);
-    expect(isGamePlayable(playable[0]!)).toBe(true);
+    expect(playable).toHaveLength(2);
+    expect(playable.map((g) => g.slug)).toEqual(['neon-drift', 'prism-breaker']);
+    for (const original of playable) {
+      expect(original.isOriginal).toBe(true);
+      expect(isGamePlayable(original)).toBe(true);
+    }
 
     for (const game of catalogueOnly) {
       expect(isGamePlayable(game)).toBe(false);
@@ -63,6 +65,7 @@ describe('MaxGames catalogue and deterministic selectors', () => {
     expect(getSpotlightGame(GAMES_CATALOGUE).slug).toBe('nebula-drift');
     expect(getOriginalGames(GAMES_CATALOGUE).map((g) => g.slug)).toEqual([
       'neon-drift',
+      'prism-breaker',
     ]);
     expect(getFeaturedGames(GAMES_CATALOGUE, 3).map((g) => g.slug)).toEqual([
       'nebula-drift',
@@ -83,9 +86,9 @@ describe('MaxGames catalogue and deterministic selectors', () => {
     ]);
     expect(getRecentlyAddedGames(GAMES_CATALOGUE, 4).map((g) => g.slug)).toEqual([
       'neon-drift',
+      'prism-breaker',
       'breezy-court',
       'moss-and-mortar',
-      'starfall-bastion',
     ]);
   });
 

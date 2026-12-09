@@ -8,6 +8,7 @@ import kineticPinballArt from '../assets/games/kinetic-pinball.svg';
 import mossAndMortarArt from '../assets/games/moss-and-mortar.svg';
 import nebulaDriftArt from '../assets/games/nebula-drift.svg';
 import neonDriftArt from '../assets/games/neon-drift.svg';
+import prismBreakerArt from '../assets/games/prism-breaker.svg';
 import prismCascadeArt from '../assets/games/prism-cascade.svg';
 import skylineDashArt from '../assets/games/skyline-dash.svg';
 import starfallBastionArt from '../assets/games/starfall-bastion.svg';
@@ -18,7 +19,7 @@ import type { Game } from '../types/game';
 /**
  * Centralized MaxGames catalogue:
  * - 14 preserved Phase 1 entries (`sourceStatus: 'catalogue-only'`)
- * - 1 verified first-party MaxGames Original (`Neon Drift`, `sourceStatus: 'playable'`)
+ * - 2 verified first-party MaxGames Originals (`Neon Drift`, `Prism Breaker`, `sourceStatus: 'playable'`)
  */
 export const GAMES_CATALOGUE: readonly Game[] = [
   {
@@ -45,6 +46,33 @@ export const GAMES_CATALOGUE: readonly Game[] = [
     playableIntegration: {
       kind: 'local-module',
       entryPath: 'neon-drift',
+      attribution: 'MaxGames Originals',
+    },
+  },
+  {
+    id: 'mg-orig-02',
+    slug: 'prism-breaker',
+    title: 'Prism Breaker',
+    description:
+      'Command a magnetic reflector paddle, crack multi-layer prism formations, build x6 combos, and trigger energy power-ups.',
+    category: 'Arcade',
+    thumbnail: prismBreakerArt,
+    aspectRatio: '4/3',
+    featured: false,
+    trending: false,
+    popularityRank: 16,
+    addedAt: '2026-12-05',
+    sourceStatus: 'playable',
+    isOriginal: true,
+    assetLicense: 'MaxGames Originals first-party vector artwork & engine',
+    instructions: [
+      'Move with A/D, Arrow keys, mouse movement, or touch drag/buttons; press Space, click, or tap Lightning to launch.',
+      'Break standard, reinforced, armored, and prism-core blocks while chaining volley combos up to x6.',
+      'Catch Wide Paddle, Multi-Ball, Slow Motion, and Prism Burst capsules without losing your final ball.',
+    ],
+    playableIntegration: {
+      kind: 'local-module',
+      entryPath: 'prism-breaker',
       attribution: 'MaxGames Originals',
     },
   },

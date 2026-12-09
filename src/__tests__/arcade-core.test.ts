@@ -517,4 +517,142 @@ describe('Arcade Core Runtime (Step 1)', () => {
     expect(calls.destroy).toBe(1);
     expect(fake.activeCount).toBe(0);
   });
+
+  it('supports idempotent level-complete lifecycle transitions, loop suspension, nextLevel, restart, and pointerPressed cleanup', async () => {
+    expect(canTransitionLifecycle('playing', 'level-complete')).toBe(true);
+    expect(canTransitionLifecycle('level-complete', 'playing')).toBe(true);
+    expect(canTransitionLifecycle('ready', 'level-complete')).toBe(false);
+    expect(canTransitionLifecycle('paused', 'level-complete')).toBe(false);
+    expect(canTransitionLifecycle('game-over', 'level-complete')).toBe(false);
+
+    const fake = createFakeScheduler();
+    const advanceSpy = vi.fn();
+    const restartSpy = vi.fn();
+    let pointerSnapshot: InputState | null = null;
+    const harness: {
+      triggerLevelFn:
+        | ((summary?: { finalScore?: number; bonusPoints?: number }) => void)
+        | null;
+    } = { triggerLevelFn: null };
+
+    const definition: ArcadeGameDefinition = {
+      id: 'mg-level-test',
+      slug: 'level-test',
+      title: 'Level Test',
+      tagline: 'Checks level-complete lifecycle',
+      description: 'Tests idempotent level completion and pointerPressed.',
+      logicalWidth: 800,
+      logicalHeight: 600,
+      orientationHint: 'All',
+      touchMode: 'action-horizontal',
+      controls: { keys: 'Arrows', touch: 'Buttons', summary: 'Clear bricks' },
+      instructions: ['Clear all bricks'],
+      create: () => ({
+        init: (ctx) => {
+          harness.triggerLevelFn = ctx.requestLevelComplete;
+        },
+        start: () => {},
+        pause: () => {},
+        resume: () => {},
+        advanceLevel: advanceSpy,
+        restart: restartSpy,
+        update: (_dt, input) => {
+          pointerSnapshot = { ...input };
+        },
+        render: () => {},
+        getSnapshot: () => ({
+          score: 0,
+          distance: 5,
+          level: 1,
+          energy: 3,
+          combo: 2,
+          elapsedSeconds: 10,
+        }),
+        destroy: () => {},
+      }),
+    };
+
+    const engine = new GameEngine({
+      definition,
+      scheduler: fake.scheduler,
+    });
+    await engine.init(createFakeCanvas());
+
+    // Invalid transition from ready must be rejected
+    engine.triggerLevelComplete({ bonusPoints: 500 });
+    expect(engine.getLifecycle()).toBe('ready');
+    expect(engine.getSnapshot().score).toBe(0);
+
+    engine.start();
+    expect(engine.getLifecycle()).toBe('playing');
+    expect(fake.activeCount).toBe(1);
+
+    // Pointer state carries pressed bit and clears on blur / release
+    engine.setPointerState(true, 0.5, -0.25, true);
+    fake.step(100);
+    expect(pointerSnapshot).toMatchObject({
+      pointerActive: true,
+      pointerX: 0.5,
+      pointerY: -0.25,
+      pointerPressed: true,
+      pointerJustPressed: true,
+    });
+
+    // Rapid sub-frame tap (press + release before next animation frame) must still latch pointerJustPressed for 1 frame
+    engine.setPointerState(true, 0.2, 0, false);
+    fake.step(110);
+    expect(pointerSnapshot).toMatchObject({
+      pointerPressed: false,
+      pointerJustPressed: false,
+    });
+
+    engine.setPointerState(true, 0.25, 0, true);
+    engine.setPointerState(false, null, null, false);
+    fake.step(126);
+    expect(pointerSnapshot).toMatchObject({
+      pointerPressed: false,
+      pointerJustPressed: true,
+    });
+    fake.step(142);
+    expect(pointerSnapshot).toMatchObject({
+      pointerJustPressed: false,
+    });
+
+    window.dispatchEvent(new Event('blur'));
+    fake.step(158);
+    expect(pointerSnapshot).toMatchObject({
+      pointerActive: false,
+      pointerX: null,
+      pointerY: null,
+      pointerPressed: false,
+      pointerJustPressed: false,
+    });
+
+    // Idempotent level completion stops GameLoop and avoids duplicate bonuses
+    harness.triggerLevelFn?.({ bonusPoints: 500 });
+    expect(engine.getLifecycle()).toBe('level-complete');
+    expect(engine.getSnapshot().score).toBe(500);
+    expect(engine.getSnapshot().levelCompleteBonus).toBe(500);
+    expect(fake.activeCount).toBe(0);
+
+    // Duplicate call in the same level-complete state is ignored cleanly
+    harness.triggerLevelFn?.({ bonusPoints: 500 });
+    expect(engine.getSnapshot().score).toBe(500);
+
+    // Next level advances into playing and restarts GameLoop
+    engine.nextLevel();
+    expect(advanceSpy).toHaveBeenCalledTimes(1);
+    expect(engine.getLifecycle()).toBe('playing');
+    expect(fake.activeCount).toBe(1);
+
+    // Restart from level-complete works cleanly
+    harness.triggerLevelFn?.({ bonusPoints: 300 });
+    expect(engine.getLifecycle()).toBe('level-complete');
+    engine.restart();
+    expect(restartSpy).toHaveBeenCalledTimes(1);
+    expect(engine.getLifecycle()).toBe('playing');
+    expect(engine.getSnapshot().score).toBe(0);
+
+    engine.destroy();
+  });
 });

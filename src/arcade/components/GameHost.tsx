@@ -110,6 +110,10 @@ function GameStage({
     engineRef.current?.resume();
   }, []);
 
+  const handleNextLevel = useCallback(() => {
+    engineRef.current?.nextLevel();
+  }, []);
+
   const handleRestart = useCallback(() => {
     engineRef.current?.restart();
   }, []);
@@ -133,6 +137,18 @@ function GameStage({
     []
   );
 
+  const handlePointerStateChange = useCallback(
+    (
+      active: boolean,
+      normalizedX: number | null,
+      normalizedY: number | null,
+      pressed = false
+    ) => {
+      engineRef.current?.setPointerState(active, normalizedX, normalizedY, pressed);
+    },
+    []
+  );
+
   // Reserve identical overlay container dimensions through 'loading' and 'ready'
   // so lifecycle transitions never shift the instructions section or footer.
   const reserveOverlayHeight = snapshot.lifecycle !== 'playing';
@@ -144,9 +160,9 @@ function GameStage({
           <div
             role="status"
             aria-label={`Loading ${activeManifest.title}`}
-            className="flex h-full w-full flex-col items-center bg-[#14141b]/92 p-3 text-[#f6f5fa] sm:p-8"
+            className="flex h-full w-full flex-col items-center overflow-y-auto bg-[#14141b]/92 p-3 text-[#f6f5fa] sm:p-8 short-landscape:justify-start short-landscape:p-2.5"
           >
-            <div className="my-auto w-full max-w-lg rounded-2xl border border-[#343440] bg-[#20202a] p-4 text-center shadow-[var(--elevation-raised)] sm:p-7">
+            <div className="my-auto w-full max-w-lg rounded-2xl border border-[#343440] bg-[#20202a] p-4 text-center shadow-[var(--elevation-raised)] sm:p-7 short-landscape:my-0 short-landscape:p-4">
               <span className="inline-flex rounded-full bg-lime px-3 py-1 text-xs font-bold text-on-lime">
                 MaxGames Originals
               </span>
@@ -177,7 +193,11 @@ function GameStage({
       );
     }
 
-    if (snapshot.lifecycle === 'paused' || snapshot.lifecycle === 'error') {
+    if (
+      snapshot.lifecycle === 'paused' ||
+      snapshot.lifecycle === 'level-complete' ||
+      snapshot.lifecycle === 'error'
+    ) {
       return (
         <div className="absolute inset-0 z-10">
           <GameOverlay
@@ -185,9 +205,12 @@ function GameStage({
             title={activeManifest.title}
             errorMessage={snapshot.errorMessage}
             score={snapshot.score}
+            level={snapshot.level}
+            bonusPoints={snapshot.levelCompleteBonus}
             audio={audioSettings}
             backTo={backTo}
             onResume={handleResume}
+            onNextLevel={handleNextLevel}
             onRestart={handleRestart}
             onMuteToggle={handleMuteToggle}
             onVolumeChange={handleVolumeChange}
@@ -202,6 +225,7 @@ function GameStage({
           <GameOverScreen
             title={activeManifest.title}
             snapshot={snapshot}
+            hud={activeManifest.hud}
             backTo={backTo}
             onRestart={handleRestart}
           />
@@ -212,6 +236,7 @@ function GameStage({
     return (
       <GameControls
         touchMode={activeManifest.touchMode}
+        actionLabel={activeManifest.hud?.actionLabel}
         onDirectionChange={handleDirectionChange}
       />
     );
@@ -230,6 +255,7 @@ function GameStage({
         <GameHUD
           snapshot={snapshot}
           audio={audioSettings}
+          hud={activeManifest.hud}
           onPauseToggle={handlePauseToggle}
           onMuteToggle={handleMuteToggle}
         />
@@ -242,6 +268,7 @@ function GameStage({
           logicalHeight={activeManifest.logicalHeight}
           onCanvasElement={handleCanvasElement}
           onResize={handleResize}
+          onPointerStateChange={handlePointerStateChange}
         />
       }
       overlaySlot={overlayContent}

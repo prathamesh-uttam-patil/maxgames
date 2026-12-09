@@ -29,24 +29,24 @@ export function PlayStageLayout({
   overlaySlot,
 }: PlayStageLayoutProps) {
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
+    <div className="space-y-6 short-landscape:space-y-2">
+      <div className="flex flex-wrap items-center justify-between gap-3 short-landscape:gap-2">
+        <div className="flex flex-wrap items-center gap-3 short-landscape:gap-2">
           <Link
             to={backTo}
-            className="inline-flex items-center gap-2 rounded-xl border border-line bg-surface px-3.5 py-2 text-sm font-semibold text-ink no-underline transition-colors hover:border-accent hover:text-accent-hover"
+            className="inline-flex items-center gap-2 rounded-xl border border-line bg-surface px-3.5 py-2 text-sm font-semibold text-ink no-underline transition-colors hover:border-accent hover:text-accent-hover short-landscape:px-2.5 short-landscape:py-1 short-landscape:text-xs"
           >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <ArrowLeft className="h-4 w-4 short-landscape:h-3.5 short-landscape:w-3.5" aria-hidden="true" />
             Back to {title}
           </Link>
-          <span className="inline-flex items-center rounded-full bg-lime px-3 py-1 text-xs font-extrabold text-on-lime">
+          <span className="inline-flex items-center rounded-full bg-lime px-3 py-1 text-xs font-extrabold text-on-lime short-landscape:px-2.5 short-landscape:py-0.5 short-landscape:text-[11px]">
             MaxGames Originals
           </span>
         </div>
 
         <Link
           to="/"
-          className="text-sm font-semibold text-accent no-underline hover:underline"
+          className="text-sm font-semibold text-accent no-underline hover:underline short-landscape:text-xs"
         >
           All Games
         </Link>
@@ -56,17 +56,17 @@ export function PlayStageLayout({
         aria-labelledby="arcade-stage-heading"
         className="overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--elevation-raised)]"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3 sm:px-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3 sm:px-5 short-landscape:py-1.5">
           <div>
             <h1
               id="arcade-stage-heading"
-              className="font-display text-xl font-extrabold text-ink sm:text-2xl"
+              className="font-display text-xl font-extrabold text-ink sm:text-2xl short-landscape:text-base"
             >
               {title}
             </h1>
-            <p className="text-xs text-ink-muted sm:text-sm">{tagline}</p>
+            <p className="text-xs text-ink-muted sm:text-sm short-landscape:hidden">{tagline}</p>
           </div>
-          <span className="rounded-full border border-line bg-surface-subtle px-3 py-1 text-xs font-semibold text-ink-muted">
+          <span className="rounded-full border border-line bg-surface-subtle px-3 py-1 text-xs font-semibold text-ink-muted short-landscape:px-2.5 short-landscape:py-0.5 short-landscape:text-[11px]">
             {orientationHint}
           </span>
         </div>
@@ -75,7 +75,9 @@ export function PlayStageLayout({
 
         <div
           className={`relative w-full bg-[#14141b] ${
-            reserveOverlayHeight ? 'min-h-[380px] sm:min-h-[430px]' : ''
+            reserveOverlayHeight
+              ? 'min-h-[380px] sm:min-h-[430px] short-landscape:min-h-[268px]'
+              : ''
           }`}
         >
           {arenaSlot}

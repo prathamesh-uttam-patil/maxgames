@@ -50,6 +50,9 @@ export class InputManager {
   private pointerActive = false;
   private pointerX: number | null = null;
   private pointerY: number | null = null;
+  private pointerPressed = false;
+  private actionJustPressed = false;
+  private pointerJustPressed = false;
   private destroyed = false;
 
   // Reused snapshot object avoids per-frame heap allocations inside GameLoop.
@@ -57,9 +60,12 @@ export class InputManager {
     moveX: 0,
     moveY: 0,
     actionPressed: false,
+    actionJustPressed: false,
     pointerActive: false,
     pointerX: null,
     pointerY: null,
+    pointerPressed: false,
+    pointerJustPressed: false,
   };
 
   constructor(options?: InputManagerOptions) {
@@ -116,11 +122,19 @@ export class InputManager {
     this.state.moveY = y;
     this.state.actionPressed =
       this.pressedKeys.has('Space') || this.virtualDirections.has('action');
+    this.state.actionJustPressed = this.actionJustPressed;
     this.state.pointerActive = this.pointerActive;
     this.state.pointerX = this.pointerX;
     this.state.pointerY = this.pointerY;
+    this.state.pointerPressed = this.pointerPressed;
+    this.state.pointerJustPressed = this.pointerJustPressed;
 
     return this.state;
+  }
+
+  clearFrameTriggers(): void {
+    this.actionJustPressed = false;
+    this.pointerJustPressed = false;
   }
 
   setVirtualDirection(direction: VirtualDirection, active: boolean): void {
@@ -128,6 +142,9 @@ export class InputManager {
       return;
     }
     if (active) {
+      if (direction === 'action' && !this.virtualDirections.has('action')) {
+        this.actionJustPressed = true;
+      }
       this.virtualDirections.add(direction);
     } else {
       this.virtualDirections.delete(direction);
@@ -137,16 +154,26 @@ export class InputManager {
   setPointerState(
     active: boolean,
     normalizedX: number | null = null,
-    normalizedY: number | null = null
+    normalizedY: number | null = null,
+    pressed = false
   ): void {
     if (this.destroyed) {
       return;
     }
+    const nextPressed = active ? Boolean(pressed) : false;
+    if (nextPressed && !this.pointerPressed) {
+      this.pointerJustPressed = true;
+    }
     this.pointerActive = active;
     this.pointerX =
-      active && normalizedX !== null ? clamp(normalizedX, -1, 1) : null;
+      active && normalizedX !== null && Number.isFinite(normalizedX)
+        ? clamp(normalizedX, -1, 1)
+        : null;
     this.pointerY =
-      active && normalizedY !== null ? clamp(normalizedY, -1, 1) : null;
+      active && normalizedY !== null && Number.isFinite(normalizedY)
+        ? clamp(normalizedY, -1, 1)
+        : null;
+    this.pointerPressed = nextPressed;
   }
 
   clearInputs(): void {
@@ -155,6 +182,9 @@ export class InputManager {
     this.pointerActive = false;
     this.pointerX = null;
     this.pointerY = null;
+    this.pointerPressed = false;
+    this.actionJustPressed = false;
+    this.pointerJustPressed = false;
   }
 
   destroy(): void {
@@ -197,6 +227,9 @@ export class InputManager {
 
     if (DIRECTIONAL_KEY_MAP.has(event.code)) {
       event.preventDefault();
+      if (event.code === 'Space' && !event.repeat && !this.pressedKeys.has('Space')) {
+        this.actionJustPressed = true;
+      }
       this.pressedKeys.add(event.code);
     }
   };

@@ -3,10 +3,21 @@ export type GameLifecycleState =
   | 'ready'
   | 'playing'
   | 'paused'
+  | 'level-complete'
   | 'game-over'
   | 'error';
 
 export type TouchControlMode = 'dpad' | 'horizontal' | 'action-horizontal';
+
+export interface ArcadeHudConfig {
+  secondaryLabel?: string;
+  secondaryUnit?: string;
+  levelPrefix?: string;
+  energyLabel?: string;
+  energyDisplay?: 'bar' | 'lives';
+  maxLives?: number;
+  actionLabel?: string;
+}
 
 export interface GameSnapshot {
   lifecycle: GameLifecycleState;
@@ -18,21 +29,25 @@ export interface GameSnapshot {
   energy: number;
   combo: number;
   elapsedSeconds: number;
+  levelCompleteBonus?: number;
   errorMessage?: string;
 }
 
 export type GameMetricsSnapshot = Omit<
   GameSnapshot,
-  'lifecycle' | 'bestScore' | 'isNewBest' | 'errorMessage'
+  'lifecycle' | 'bestScore' | 'isNewBest' | 'levelCompleteBonus' | 'errorMessage'
 >;
 
 export interface InputState {
   moveX: number;
   moveY: number;
   actionPressed: boolean;
+  actionJustPressed?: boolean;
   pointerActive: boolean;
   pointerX: number | null;
   pointerY: number | null;
+  pointerPressed?: boolean;
+  pointerJustPressed?: boolean;
 }
 
 export interface AudioSettings {
@@ -84,11 +99,17 @@ export interface ArcadeRenderer {
   getContext(): CanvasRenderingContext2D;
 }
 
+export interface LevelCompleteRequest {
+  finalScore?: number;
+  bonusPoints?: number;
+}
+
 export interface ArcadeGameContext {
   audio: AudioController;
   score: ScoreTracker;
   logicalWidth: number;
   logicalHeight: number;
+  requestLevelComplete: (summary?: LevelCompleteRequest) => void;
   requestGameOver: (finalScore?: number) => void;
   notifyHudChanged: () => void;
 }
@@ -98,6 +119,7 @@ export interface ArcadeGameInstance {
   start(): void;
   pause(): void;
   resume(): void;
+  advanceLevel?(): void;
   restart(): void;
   update(dtSeconds: number, input: Readonly<InputState>): void;
   render(renderer: ArcadeRenderer): void;
@@ -116,6 +138,7 @@ export interface ArcadeGameManifest {
   logicalHeight: number;
   orientationHint: string;
   touchMode: TouchControlMode;
+  hud?: ArcadeHudConfig;
   controls: ArcadeGameControlHint;
   instructions: readonly string[];
 }

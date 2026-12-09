@@ -11,6 +11,7 @@ import type {
   AudioSettings,
   GameLifecycleState,
   GameSnapshot,
+  LevelCompleteRequest,
 } from './types';
 
 const ALLOWED_TRANSITIONS: Record<
@@ -19,8 +20,9 @@ const ALLOWED_TRANSITIONS: Record<
 > = {
   loading: ['ready', 'error'],
   ready: ['playing', 'error'],
-  playing: ['paused', 'game-over', 'ready', 'playing', 'error'],
+  playing: ['paused', 'level-complete', 'game-over', 'ready', 'playing', 'error'],
   paused: ['playing', 'ready', 'game-over', 'error'],
+  'level-complete': ['playing', 'ready', 'game-over', 'error'],
   'game-over': ['playing', 'ready', 'error'],
   error: ['ready', 'loading'],
 };
@@ -57,11 +59,14 @@ export class GameEngine {
   private gameInstance: ArcadeGameInstance | null = null;
   private renderer: CanvasRenderer | null = null;
   private lifecycle: GameLifecycleState = 'loading';
+  private levelCompleteBonus: number | undefined;
   private errorMessage: string | undefined;
   private lastHudEmitMs = -Infinity;
   private lastEmittedScore = -1;
+  private lastEmittedDistance = -1;
   private lastEmittedLevel = -1;
   private lastEmittedEnergy = -1;
+  private lastEmittedCombo = -1;
   private initToken = 0;
   private destroyed = false;
 
@@ -131,6 +136,7 @@ export class GameEngine {
       energy: metrics.energy,
       combo: metrics.combo,
       elapsedSeconds: metrics.elapsedSeconds,
+      levelCompleteBonus: this.levelCompleteBonus,
       errorMessage: this.errorMessage,
     };
   }
@@ -169,6 +175,9 @@ export class GameEngine {
         score: this.scoreManager,
         logicalWidth: this.manifest.logicalWidth,
         logicalHeight: this.manifest.logicalHeight,
+        requestLevelComplete: (summary?: LevelCompleteRequest) => {
+          this.triggerLevelComplete(summary);
+        },
         requestGameOver: (finalScore?: number) => {
           if (finalScore !== undefined) {
             this.scoreManager.setScore(finalScore);
@@ -201,6 +210,7 @@ export class GameEngine {
 
     try {
       this.audioManager.unlock();
+      this.levelCompleteBonus = undefined;
       this.scoreManager.resetRun();
       this.inputManager.clearInputs();
       this.gameInstance.start();
@@ -254,6 +264,7 @@ export class GameEngine {
       this.loop.stop();
       this.audioManager.unlock();
       this.audioManager.stopActiveSounds();
+      this.levelCompleteBonus = undefined;
       this.scoreManager.resetRun();
       this.inputManager.clearInputs();
       this.gameInstance.restart();
@@ -263,6 +274,56 @@ export class GameEngine {
     } catch (err) {
       this.handleFatalError(err);
     }
+  }
+
+  nextLevel(): void {
+    if (
+      this.destroyed ||
+      this.lifecycle !== 'level-complete' ||
+      !this.gameInstance
+    ) {
+      return;
+    }
+
+    try {
+      this.audioManager.unlock();
+      this.levelCompleteBonus = undefined;
+      this.inputManager.clearInputs();
+      this.gameInstance.advanceLevel?.();
+      this.transition('playing');
+      this.loop.start();
+      this.renderCurrentFrame();
+    } catch (err) {
+      this.handleFatalError(err);
+    }
+  }
+
+  triggerLevelComplete(summary?: LevelCompleteRequest): void {
+    if (this.destroyed || this.lifecycle !== 'playing') {
+      return;
+    }
+
+    const bonus =
+      summary?.bonusPoints !== undefined &&
+      Number.isFinite(summary.bonusPoints) &&
+      summary.bonusPoints > 0
+        ? Math.floor(summary.bonusPoints)
+        : 0;
+
+    this.loop.stop();
+    this.inputManager.clearInputs();
+    this.audioManager.stopActiveSounds();
+
+    if (summary?.finalScore !== undefined) {
+      this.scoreManager.setScore(summary.finalScore);
+    } else if (bonus > 0) {
+      this.scoreManager.addPoints(bonus);
+    }
+
+    this.scoreManager.commitRun();
+    this.levelCompleteBonus = bonus;
+    this.transition('level-complete');
+    this.renderCurrentFrame();
   }
 
   triggerGameOver(): void {
@@ -293,9 +354,10 @@ export class GameEngine {
   setPointerState(
     active: boolean,
     normalizedX: number | null = null,
-    normalizedY: number | null = null
+    normalizedY: number | null = null,
+    pressed = false
   ): void {
-    this.inputManager.setPointerState(active, normalizedX, normalizedY);
+    this.inputManager.setPointerState(active, normalizedX, normalizedY, pressed);
   }
 
   setMuted(muted: boolean): void {
@@ -338,6 +400,7 @@ export class GameEngine {
     try {
       const input = this.inputManager.getState();
       this.gameInstance.update(dtSeconds, input);
+      this.inputManager.clearFrameTriggers();
 
       if (this.lifecycle !== 'playing') {
         return;
@@ -396,8 +459,10 @@ export class GameEngine {
     if (!force) {
       const metricsChanged =
         snapshot.score !== this.lastEmittedScore ||
+        snapshot.distance !== this.lastEmittedDistance ||
         snapshot.level !== this.lastEmittedLevel ||
-        snapshot.energy !== this.lastEmittedEnergy;
+        snapshot.energy !== this.lastEmittedEnergy ||
+        snapshot.combo !== this.lastEmittedCombo;
 
       if (!metricsChanged || nowMs - this.lastHudEmitMs < HUD_EMIT_INTERVAL_MS) {
         return;
@@ -406,8 +471,10 @@ export class GameEngine {
 
     this.lastHudEmitMs = nowMs;
     this.lastEmittedScore = snapshot.score;
+    this.lastEmittedDistance = snapshot.distance;
     this.lastEmittedLevel = snapshot.level;
     this.lastEmittedEnergy = snapshot.energy;
+    this.lastEmittedCombo = snapshot.combo;
     this.onSnapshot(snapshot);
   }
 }

@@ -3,6 +3,7 @@ import {
   registerGameManifest,
 } from '../arcade/GameRegistry';
 import { NEON_DRIFT_MANIFEST } from './neon-drift/manifest';
+import { PRISM_BREAKER_MANIFEST } from './prism-breaker/manifest';
 
 /**
  * Registers lightweight metadata + lazy module loaders for first-party MaxGames Originals
@@ -12,6 +13,14 @@ export function ensureArcadeGamesRegistered(): void {
   if (!hasRegisteredGame(NEON_DRIFT_MANIFEST.slug)) {
     registerGameManifest(NEON_DRIFT_MANIFEST, () =>
       import('./neon-drift/NeonDriftGame').then((mod) => mod.NEON_DRIFT_DEFINITION)
+    );
+  }
+
+  if (!hasRegisteredGame(PRISM_BREAKER_MANIFEST.slug)) {
+    registerGameManifest(PRISM_BREAKER_MANIFEST, () =>
+      import('./prism-breaker/PrismBreakerGame').then(
+        (mod) => mod.PRISM_BREAKER_DEFINITION
+      )
     );
   }
 }

@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
+import { GameEngine } from '../arcade/GameEngine';
 import { GameHost } from '../arcade/components/GameHost';
 import type { ArcadeGameDefinition } from '../arcade/types';
 
@@ -35,9 +36,10 @@ function createHostTestDefinition(): {
     destroy: vi.fn(),
   };
 
-  let triggerOver: ((score?: number) => void) | null = null;
-  let notifyHud: (() => void) | null = null;
-  let score = 0;
+    let triggerOver: ((score?: number) => void) | null = null;
+    let triggerLevelComplete: ((summary?: { finalScore?: number; bonusPoints?: number }) => void) | null = null;
+    let notifyHud: (() => void) | null = null;
+    let score = 0;
 
   const def: ArcadeGameDefinition = {
     id: 'mg-host-test',
@@ -58,6 +60,7 @@ function createHostTestDefinition(): {
     create: () => ({
       init: (ctx) => {
         triggerOver = ctx.requestGameOver;
+        triggerLevelComplete = ctx.requestLevelComplete;
         notifyHud = ctx.notifyHudChanged;
       },
       start: spies.start,
@@ -86,6 +89,9 @@ function createHostTestDefinition(): {
     setScore: (next: number) => {
       score = next;
       notifyHud?.();
+    },
+    triggerLevelComplete: (bonusPoints: number) => {
+      triggerLevelComplete?.({ bonusPoints });
     },
     triggerGameOver: (finalScore: number) => {
       score = finalScore;
@@ -236,6 +242,143 @@ describe('Arcade React GameHost Integration (Step 1)', () => {
       resolveSecond({ ...def, create: createSpy });
     });
     expect(createSpy).not.toHaveBeenCalled();
+    ctxSpy.mockRestore();
+  });
+
+  it('forwards normalized canvas pointer input, renders manifest HUD metadata, action-horizontal controls, and handles level-complete overlays cleanly', async () => {
+    const ctxSpy = mockCanvasContext();
+    const pointerSpy = vi.spyOn(GameEngine.prototype, 'setPointerState');
+    const { def, spies } = createHostTestDefinition();
+    const advanceSpy = vi.fn();
+
+    const customDef: ArcadeGameDefinition = {
+      ...def,
+      touchMode: 'action-horizontal',
+      hud: {
+        secondaryLabel: 'Bricks',
+        secondaryUnit: '',
+        levelPrefix: 'Level',
+        energyLabel: 'Lives',
+        energyDisplay: 'lives',
+        maxLives: 5,
+        actionLabel: 'Launch ball',
+      },
+      create: () => {
+        const base = def.create();
+        return {
+          ...base,
+          advanceLevel: advanceSpy,
+        };
+      },
+    };
+
+    const { unmount } = render(
+      <MemoryRouter>
+        <GameHost definition={customDef} backTo="/games/host-test" />
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByText('Bricks')).toBeInTheDocument();
+    expect(screen.getByText('Level 1')).toBeInTheDocument();
+    expect(screen.getByLabelText(/lives remaining: 100|lives remaining: 5/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /start game/i }));
+    expect(spies.start).toHaveBeenCalledTimes(1);
+
+    // Custom action label for action-horizontal touch mode
+    expect(screen.getByRole('button', { name: /launch ball/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /move left/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /move right/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /move forward/i })).not.toBeInTheDocument();
+
+    const canvas = screen.getByLabelText(/host test game arcade canvas/i) as HTMLCanvasElement;
+    vi.spyOn(canvas, 'getBoundingClientRect').mockReturnValue({
+      left: 0,
+      top: 0,
+      width: 400,
+      height: 300,
+      right: 400,
+      bottom: 300,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+
+    const dispatchPointer = (
+      type: string,
+      opts: { clientX?: number; clientY?: number; pointerId?: number; pointerType?: string }
+    ) => {
+      const ev = new MouseEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        clientX: opts.clientX ?? 0,
+        clientY: opts.clientY ?? 0,
+      });
+      Object.defineProperty(ev, 'pointerId', { value: opts.pointerId ?? 1 });
+      Object.defineProperty(ev, 'pointerType', { value: opts.pointerType ?? 'mouse' });
+      Object.defineProperty(ev, 'isPrimary', { value: true });
+      canvas.dispatchEvent(ev);
+    };
+
+    dispatchPointer('pointerdown', {
+      clientX: 300,
+      clientY: 150,
+      pointerId: 3,
+      pointerType: 'touch',
+    });
+    expect(pointerSpy).toHaveBeenLastCalledWith(true, 0.5, 0, true);
+
+    dispatchPointer('pointermove', {
+      clientX: 100,
+      clientY: 150,
+      pointerId: 3,
+      pointerType: 'touch',
+    });
+    expect(pointerSpy).toHaveBeenLastCalledWith(true, -0.5, 0, true);
+
+    dispatchPointer('pointercancel', { pointerId: 3, pointerType: 'touch' });
+    expect(pointerSpy).toHaveBeenLastCalledWith(false, null, null, false);
+
+    // Mouse hover + release keeps hover position without pressed state, then lostpointercapture clears
+    dispatchPointer('pointerdown', {
+      clientX: 200,
+      clientY: 150,
+      pointerId: 4,
+      pointerType: 'mouse',
+    });
+    expect(pointerSpy).toHaveBeenLastCalledWith(true, 0, 0, true);
+    dispatchPointer('pointerup', {
+      clientX: 250,
+      clientY: 150,
+      pointerId: 4,
+      pointerType: 'mouse',
+    });
+    expect(pointerSpy).toHaveBeenLastCalledWith(true, 0.25, 0, false);
+
+    dispatchPointer('lostpointercapture', { pointerId: 4, pointerType: 'mouse' });
+    expect(pointerSpy).toHaveBeenLastCalledWith(false, null, null, false);
+
+    const ctrl = (globalThis as Record<string, unknown>).__testHostControl as {
+      triggerLevelComplete: (bonus: number) => void;
+    };
+    act(() => {
+      ctrl.triggerLevelComplete(600);
+    });
+
+    expect(
+      await screen.findByRole('dialog', { name: /host test game level 1 complete/i })
+    ).toBeInTheDocument();
+    expect(screen.getByText(/\+600 clear bonus/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /next level/i }));
+    expect(advanceSpy).toHaveBeenCalledTimes(1);
+    expect(
+      screen.queryByRole('dialog', { name: /level 1 complete/i })
+    ).not.toBeInTheDocument();
+
+    unmount();
+    expect(pointerSpy).toHaveBeenLastCalledWith(false, null, null, false);
+    pointerSpy.mockRestore();
     ctxSpy.mockRestore();
   });
 });

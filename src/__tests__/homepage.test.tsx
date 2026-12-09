@@ -19,7 +19,7 @@ function renderHome(initialPath = '/') {
 }
 
 describe('MaxGames homepage discovery & filtering (Milestone C)', () => {
-  it('renders hero, MaxGames Originals, curated shelves, all-games grid (15 titles), and zero iframes', () => {
+  it('renders hero, MaxGames Originals, curated shelves, all-games grid (16 titles), and zero iframes', () => {
     const { container } = renderHome();
 
     expect(screen.queryByText(/milestone a/i)).not.toBeInTheDocument();
@@ -34,10 +34,13 @@ describe('MaxGames homepage discovery & filtering (Milestone C)', () => {
     expect(screen.getByRole('heading', { level: 2, name: /popular games/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: /recently added/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: /all games/i })).toBeInTheDocument();
-    expect(screen.getByText('15 titles')).toBeInTheDocument();
+    expect(screen.getByText('16 titles')).toBeInTheDocument();
     expect(
       screen.getAllByRole('link', { name: /play now\s+neon drift/i })[0]
     ).toHaveAttribute('href', '/play/neon-drift');
+    expect(
+      screen.getAllByRole('link', { name: /play now\s+prism breaker/i })[0]
+    ).toHaveAttribute('href', '/play/prism-breaker');
     expect(screen.queryByRole('button', { name: /^play$/i })).not.toBeInTheDocument();
   });
 

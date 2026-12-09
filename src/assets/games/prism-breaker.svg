@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" fill="none">
+  <defs>
+    <linearGradient id="prism-bg" x1="0" y1="0" x2="0" y2="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#14141b" />
+      <stop offset="55%" stop-color="#1b1834" />
+      <stop offset="100%" stop-color="#14141b" />
+    </linearGradient>
+    <linearGradient id="prism-paddle" x1="270" y1="510" x2="530" y2="510" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7955e8" />
+      <stop offset="50%" stop-color="#b7ed50" />
+      <stop offset="100%" stop-color="#7955e8" />
+    </linearGradient>
+    <linearGradient id="ball-trail" x1="395" y1="490" x2="462" y2="270" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#b7ed50" stop-opacity="0" />
+      <stop offset="100%" stop-color="#b7ed50" stop-opacity="0.7" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#prism-bg)" />
+  <rect x="44" y="40" width="712" height="520" rx="18" stroke="#7955e8" stroke-opacity="0.45" stroke-width="3" />
+
+  <!-- Brick formation -->
+  <g stroke-width="2">
+    <rect x="116" y="96" width="84" height="30" rx="6" fill="#1e5b88" stroke="#38bdf8" />
+    <rect x="212" y="96" width="84" height="30" rx="6" fill="#7955e8" stroke="#a48aff" />
+    <rect x="308" y="96" width="84" height="30" rx="6" fill="#5b8f19" stroke="#b7ed50" />
+    <rect x="404" y="96" width="84" height="30" rx="6" fill="#5b8f19" stroke="#b7ed50" />
+    <rect x="500" y="96" width="84" height="30" rx="6" fill="#7955e8" stroke="#a48aff" />
+    <rect x="596" y="96" width="84" height="30" rx="6" fill="#1e5b88" stroke="#38bdf8" />
+
+    <rect x="164" y="138" width="84" height="30" rx="6" fill="#d9483b" stroke="#ff806f" />
+    <rect x="260" y="138" width="84" height="30" rx="6" fill="#7955e8" stroke="#a48aff" />
+    <rect x="356" y="138" width="84" height="30" rx="6" fill="#1e5b88" stroke="#38bdf8" />
+    <rect x="452" y="138" width="84" height="30" rx="6" fill="#7955e8" stroke="#a48aff" />
+    <rect x="548" y="138" width="84" height="30" rx="6" fill="#d9483b" stroke="#ff806f" />
+
+    <rect x="212" y="180" width="84" height="30" rx="6" fill="#7955e8" stroke="#a48aff" />
+    <rect x="308" y="180" width="84" height="30" rx="6" fill="#d9483b" stroke="#ff806f" />
+    <rect x="500" y="180" width="84" height="30" rx="6" fill="#7955e8" stroke="#a48aff" />
+  </g>
+
+  <!-- Prism crystal center glint -->
+  <polygon points="350,104 358,111 350,118 342,111" fill="#e9fba7" />
+  <polygon points="446,104 454,111 446,118 438,111" fill="#e9fba7" />
+
+  <!-- Shatter spark lines around impact -->
+  <line x1="454" y1="226" x2="432" y2="206" stroke="#ff806f" stroke-width="3" stroke-linecap="round" />
+  <line x1="472" y1="224" x2="496" y2="202" stroke="#b7ed50" stroke-width="3" stroke-linecap="round" />
+  <line x1="476" y1="244" x2="504" y2="250" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" />
+
+  <!-- Falling multi-ball power-up capsule -->
+  <rect x="228" y="340" width="52" height="24" rx="12" fill="#b7ed50" stroke="#e9fba7" stroke-width="2" />
+  <circle cx="254" cy="352" r="5" fill="#14141b" />
+
+  <!-- Ball trajectory and core orb -->
+  <line x1="400" y1="490" x2="462" y2="264" stroke="url(#ball-trail)" stroke-width="10" stroke-linecap="round" />
+  <circle cx="462" cy="264" r="24" fill="#b7ed50" fill-opacity="0.24" />
+  <circle cx="462" cy="264" r="14" fill="#b7ed50" />
+  <circle cx="458" cy="260" r="5" fill="#ffffff" />
+
+  <!-- Energy reflector paddle -->
+  <rect x="270" y="502" width="260" height="20" rx="10" fill="url(#prism-paddle)" />
+  <rect x="282" y="507" width="16" height="10" rx="3" fill="#ff806f" />
+  <rect x="502" y="507" width="16" height="10" rx="3" fill="#ff806f" />
+  <rect x="355" y="506" width="90" height="4" rx="2" fill="#ffffff" />
+</svg>

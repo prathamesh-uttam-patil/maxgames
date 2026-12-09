@@ -88,21 +88,33 @@ describe('Phase 1 + Phase 2 routing and lazy route geometry', () => {
     }
   );
 
-  it('renders Neon Drift detail page with Verified Playable badge and Play Now launch link', async () => {
-    renderAt('/games/neon-drift');
+  it('renders Neon Drift and Prism Breaker detail pages with Verified Playable badge and Play Now launch links', async () => {
+    const neonDetail = renderAt('/games/neon-drift');
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Neon Drift' })
     ).toBeInTheDocument();
     expect(document.title).toBe('Neon Drift — Play Now | MaxGames');
     expect(screen.getByText('Verified Playable')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /play now/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /^play now$/i })).toHaveAttribute(
       'href',
       '/play/neon-drift'
     );
+    neonDetail.unmount();
+
+    renderAt('/games/prism-breaker');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Prism Breaker' })
+    ).toBeInTheDocument();
+    expect(document.title).toBe('Prism Breaker — Play Now | MaxGames');
+    expect(screen.getByText('Verified Playable')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^play now$/i })).toHaveAttribute(
+      'href',
+      '/play/prism-breaker'
+    );
   });
 
-  it('renders structural PlayRouteFallback mirroring /play/:slug geometry cleanly', () => {
-    render(
+  it('renders structural PlayRouteFallback mirroring /play/:slug geometry for both playable originals', () => {
+    const neonFallback = render(
       <MemoryRouter initialEntries={['/play/neon-drift']}>
         <Routes>
           <Route path="/play/:slug" element={<PlayRouteFallback />} />
@@ -120,9 +132,27 @@ describe('Phase 1 + Phase 2 routing and lazy route geometry', () => {
       screen.getByRole('heading', { level: 2, name: /how to play/i })
     ).toBeInTheDocument();
     expect(screen.getByText(/loading arcade runtime/i)).toBeInTheDocument();
+    neonFallback.unmount();
+
+    render(
+      <MemoryRouter initialEntries={['/play/prism-breaker']}>
+        <Routes>
+          <Route path="/play/:slug" element={<PlayRouteFallback />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(
+      screen.getByRole('link', { name: /back to prism breaker/i })
+    ).toHaveAttribute('href', '/games/prism-breaker');
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Prism Breaker' })
+    ).toBeInTheDocument();
+    expect(screen.getByText('Bricks')).toBeInTheDocument();
+    expect(screen.getByText('Level 1')).toBeInTheDocument();
   });
 
-  it('launches Neon Drift on /play/neon-drift and guards catalogue-only or unknown play routes', async () => {
+  it('launches Neon Drift and Prism Breaker on their /play routes and guards catalogue-only or unknown play routes', async () => {
     const ctx = {
       setTransform: vi.fn(),
       clearRect: vi.fn(),
@@ -135,11 +165,13 @@ describe('Phase 1 + Phase 2 routing and lazy route geometry', () => {
       roundRect: vi.fn(),
       fill: vi.fn(),
       stroke: vi.fn(),
+      strokeRect: vi.fn(),
       save: vi.fn(),
       restore: vi.fn(),
       translate: vi.fn(),
       rotate: vi.fn(),
       setLineDash: vi.fn(),
+      fillText: vi.fn(),
       createLinearGradient: () => ({ addColorStop: vi.fn() }),
     } as unknown as CanvasRenderingContext2D;
     const ctxSpy = vi
@@ -158,6 +190,20 @@ describe('Phase 1 + Phase 2 routing and lazy route geometry', () => {
     ).toHaveAttribute('href', '/games/neon-drift');
     playRender.unmount();
 
+    const prismRender = renderAt('/play/prism-breaker');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Prism Breaker' })
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByRole('button', { name: /start game/i })
+    ).toBeInTheDocument();
+    expect(screen.getByText('Bricks')).toBeInTheDocument();
+    expect(screen.getByText('Level 1')).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: /back to prism breaker/i })
+    ).toHaveAttribute('href', '/games/prism-breaker');
+    prismRender.unmount();
+
     const previewOnlyRender = renderAt('/play/nebula-drift');
     expect(
       await screen.findByRole('heading', {
@@ -170,6 +216,15 @@ describe('Phase 1 + Phase 2 routing and lazy route geometry', () => {
       '/games/nebula-drift'
     );
     previewOnlyRender.unmount();
+
+    const prismPreviewOnlyRender = renderAt('/play/prism-cascade');
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: /prism cascade is a catalogue preview/i,
+      })
+    ).toBeInTheDocument();
+    prismPreviewOnlyRender.unmount();
 
     renderAt('/play/unknown-slug-x');
     expect(
