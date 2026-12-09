@@ -15,13 +15,13 @@ import {
 } from '../utils/catalogue';
 
 describe('MaxGames catalogue and deterministic selectors', () => {
-  it('preserves all 14 catalogue-only Phase 1 games alongside verified playable MaxGames Originals (16 total)', () => {
-    expect(GAMES_CATALOGUE).toHaveLength(16);
+  it('preserves all 14 catalogue-only Phase 1 games alongside verified playable MaxGames Originals (17 total)', () => {
+    expect(GAMES_CATALOGUE).toHaveLength(17);
 
     const ids = new Set(GAMES_CATALOGUE.map((game) => game.id));
     const slugs = new Set(GAMES_CATALOGUE.map((game) => game.slug));
-    expect(ids.size).toBe(16);
-    expect(slugs.size).toBe(16);
+    expect(ids.size).toBe(17);
+    expect(slugs.size).toBe(17);
 
     const catalogueOnly = GAMES_CATALOGUE.filter(
       (game) => game.sourceStatus === 'catalogue-only'
@@ -31,8 +31,12 @@ describe('MaxGames catalogue and deterministic selectors', () => {
     );
 
     expect(catalogueOnly).toHaveLength(14);
-    expect(playable).toHaveLength(2);
-    expect(playable.map((g) => g.slug)).toEqual(['neon-drift', 'prism-breaker']);
+    expect(playable).toHaveLength(3);
+    expect(playable.map((g) => g.slug)).toEqual([
+      'neon-drift',
+      'prism-breaker',
+      'volt-runner',
+    ]);
     for (const original of playable) {
       expect(original.isOriginal).toBe(true);
       expect(isGamePlayable(original)).toBe(true);
@@ -66,6 +70,7 @@ describe('MaxGames catalogue and deterministic selectors', () => {
     expect(getOriginalGames(GAMES_CATALOGUE).map((g) => g.slug)).toEqual([
       'neon-drift',
       'prism-breaker',
+      'volt-runner',
     ]);
     expect(getFeaturedGames(GAMES_CATALOGUE, 3).map((g) => g.slug)).toEqual([
       'nebula-drift',
@@ -85,10 +90,10 @@ describe('MaxGames catalogue and deterministic selectors', () => {
       'skyline-dash',
     ]);
     expect(getRecentlyAddedGames(GAMES_CATALOGUE, 4).map((g) => g.slug)).toEqual([
+      'volt-runner',
       'neon-drift',
       'prism-breaker',
       'breezy-court',
-      'moss-and-mortar',
     ]);
   });
 

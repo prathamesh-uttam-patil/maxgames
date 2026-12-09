@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" fill="none">
+  <defs>
+    <linearGradient id="vr-sky" x1="0" y1="0" x2="0" y2="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#14141b" />
+      <stop offset="58%" stop-color="#22193f" />
+      <stop offset="100%" stop-color="#322360" />
+    </linearGradient>
+    <linearGradient id="vr-track" x1="400" y1="220" x2="400" y2="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#231d3d" />
+      <stop offset="100%" stop-color="#151520" />
+    </linearGradient>
+    <linearGradient id="vr-cape" x1="365" y1="360" x2="430" y2="435" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#b7ed50" />
+      <stop offset="100%" stop-color="#7955e8" />
+    </linearGradient>
+  </defs>
+
+  <!-- Night cyber sky -->
+  <rect width="800" height="600" fill="url(#vr-sky)" />
+
+  <!-- Distant neon skyline silhouettes -->
+  <g fill="#19162e">
+    <rect x="20" y="90" width="64" height="145" />
+    <rect x="94" y="64" width="52" height="171" />
+    <rect x="162" y="110" width="70" height="125" />
+    <rect x="248" y="78" width="46" height="157" />
+    <rect x="506" y="86" width="58" height="149" />
+    <rect x="580" y="54" width="66" height="181" />
+    <rect x="662" y="102" width="54" height="133" />
+    <rect x="728" y="76" width="56" height="159" />
+  </g>
+  <g fill="#7955e8" fill-opacity="0.35">
+    <rect x="108" y="78" width="24" height="4" />
+    <rect x="108" y="92" width="24" height="4" />
+    <rect x="594" y="70" width="38" height="4" />
+    <rect x="594" y="86" width="38" height="4" />
+    <rect x="594" y="102" width="24" height="4" />
+  </g>
+  <rect x="0" y="216" width="800" height="6" fill="#a48aff" fill-opacity="0.45" />
+
+  <!-- Three-lane perspective track -->
+  <polygon points="310,220 490,220 755,600 45,600" fill="url(#vr-track)" />
+  <line x1="310" y1="220" x2="45" y2="600" stroke="#7955e8" stroke-width="6" />
+  <line x1="490" y1="220" x2="755" y2="600" stroke="#7955e8" stroke-width="6" />
+  <line x1="370" y1="220" x2="282" y2="600" stroke="#a48aff" stroke-opacity="0.4" stroke-width="3" stroke-dasharray="18 16" />
+  <line x1="430" y1="220" x2="518" y2="600" stroke="#a48aff" stroke-opacity="0.4" stroke-width="3" stroke-dasharray="18 16" />
+
+  <!-- Overhead laser gantry in right lane -->
+  <rect x="515" y="255" width="12" height="135" fill="#463585" />
+  <rect x="668" y="255" width="12" height="135" fill="#463585" />
+  <rect x="510" y="255" width="175" height="24" rx="5" fill="#d9483b" stroke="#ff806f" stroke-width="2" />
+
+  <!-- Low ground hurdle in left lane -->
+  <rect x="138" y="458" width="136" height="28" rx="6" fill="#d9483b" stroke="#ff806f" stroke-width="3" />
+  <line x1="154" y1="472" x2="258" y2="472" stroke="#ffd2cb" stroke-width="3" stroke-linecap="round" />
+
+  <!-- Lime energy cells in center lane -->
+  <polygon points="400,295 418,315 400,335 382,315" fill="#b7ed50" stroke="#ecfcc8" stroke-width="2" />
+  <polygon points="400,350 422,374 400,398 378,374" fill="#b7ed50" stroke="#ecfcc8" stroke-width="2" />
+
+  <!-- Cyber-runner shadow and leaping silhouette -->
+  <ellipse cx="400" cy="516" rx="46" ry="12" fill="#09090d" fill-opacity="0.7" />
+  <path d="M385,435 L335,455 L358,412 L396,406 Z" fill="url(#vr-cape)" fill-opacity="0.85" />
+  <circle cx="402" cy="390" r="19" fill="#20202a" stroke="#a48aff" stroke-width="3" />
+  <rect x="392" y="385" width="22" height="7" rx="3.5" fill="#b7ed50" />
+  <path d="M386,412 L416,412 L422,456 L380,456 Z" fill="#7955e8" stroke="#c6b5ff" stroke-width="2" />
+  <path d="M390,456 L372,492 L386,496 L402,464" stroke="#f6f5fa" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M412,454 L434,476 L422,486" stroke="#b7ed50" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

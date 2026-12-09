@@ -12,6 +12,8 @@ import type { TouchControlMode } from '../types';
 export interface GameControlsProps {
   touchMode: TouchControlMode;
   actionLabel?: string;
+  upLabel?: string;
+  downLabel?: string;
   onDirectionChange: (direction: VirtualDirection, active: boolean) => void;
 }
 
@@ -108,6 +110,8 @@ const ALL_DIRECTIONS: readonly VirtualDirection[] = [
 export function GameControls({
   touchMode,
   actionLabel = 'Trigger action',
+  upLabel = 'Move forward',
+  downLabel = 'Move back',
   onDirectionChange,
 }: GameControlsProps) {
   const [activeDirs, setActiveDirs] = useState<Record<VirtualDirection, boolean>>({
@@ -168,7 +172,7 @@ export function GameControls({
           <>
             <PadButton
               direction="up"
-              label="Move forward"
+              label={upLabel}
               active={activeDirs.up}
               onPress={handlePress}
             >
@@ -176,7 +180,7 @@ export function GameControls({
             </PadButton>
             <PadButton
               direction="down"
-              label="Move back"
+              label={downLabel}
               active={activeDirs.down}
               onPress={handlePress}
             >

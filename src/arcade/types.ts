@@ -17,6 +17,8 @@ export interface ArcadeHudConfig {
   energyDisplay?: 'bar' | 'lives';
   maxLives?: number;
   actionLabel?: string;
+  upLabel?: string;
+  downLabel?: string;
 }
 
 export interface GameSnapshot {

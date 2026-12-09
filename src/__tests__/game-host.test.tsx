@@ -381,4 +381,44 @@ describe('Arcade React GameHost Integration (Step 1)', () => {
     pointerSpy.mockRestore();
     ctxSpy.mockRestore();
   });
+
+  it('supports configurable upLabel and downLabel in dpad touch controls while keeping defaults intact', async () => {
+    const ctxSpy = mockCanvasContext();
+    const { def } = createHostTestDefinition();
+    const customDpadDef: ArcadeGameDefinition = {
+      ...def,
+      touchMode: 'dpad',
+      hud: {
+        secondaryLabel: 'Distance',
+        secondaryUnit: 'm',
+        levelPrefix: 'Tier',
+        energyLabel: 'Shield',
+        energyDisplay: 'bar',
+        upLabel: 'Jump',
+        downLabel: 'Slide',
+      },
+    };
+
+    const { unmount } = render(
+      <MemoryRouter>
+        <GameHost definition={customDpadDef} backTo="/games/host-test" />
+      </MemoryRouter>
+    );
+
+    fireEvent.click(await screen.findByRole('button', { name: /start game/i }));
+    const jumpPad = screen.getByRole('button', { name: 'Jump' });
+    const slidePad = screen.getByRole('button', { name: 'Slide' });
+    expect(jumpPad).toBeInTheDocument();
+    expect(slidePad).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Move forward' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Move back' })).not.toBeInTheDocument();
+
+    fireEvent.pointerDown(jumpPad, { pointerId: 7 });
+    expect(jumpPad).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.pointerUp(jumpPad, { pointerId: 7 });
+    expect(jumpPad).toHaveAttribute('aria-pressed', 'false');
+
+    unmount();
+    ctxSpy.mockRestore();
+  });
 });

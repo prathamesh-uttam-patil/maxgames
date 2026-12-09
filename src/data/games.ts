@@ -14,12 +14,13 @@ import skylineDashArt from '../assets/games/skyline-dash.svg';
 import starfallBastionArt from '../assets/games/starfall-bastion.svg';
 import strikerPulseArt from '../assets/games/striker-pulse.svg';
 import voltBreakerArt from '../assets/games/volt-breaker.svg';
+import voltRunnerArt from '../assets/games/volt-runner.svg';
 import type { Game } from '../types/game';
 
 /**
  * Centralized MaxGames catalogue:
  * - 14 preserved Phase 1 entries (`sourceStatus: 'catalogue-only'`)
- * - 2 verified first-party MaxGames Originals (`Neon Drift`, `Prism Breaker`, `sourceStatus: 'playable'`)
+ * - 3 verified first-party MaxGames Originals (`Neon Drift`, `Prism Breaker`, `Volt Runner`, `sourceStatus: 'playable'`)
  */
 export const GAMES_CATALOGUE: readonly Game[] = [
   {
@@ -73,6 +74,33 @@ export const GAMES_CATALOGUE: readonly Game[] = [
     playableIntegration: {
       kind: 'local-module',
       entryPath: 'prism-breaker',
+      attribution: 'MaxGames Originals',
+    },
+  },
+  {
+    id: 'mg-orig-03',
+    slug: 'volt-runner',
+    title: 'Volt Runner',
+    description:
+      'Sprint through a three-lane cyber skyline—switch lanes, leap coral ground hurdles, slide overhead gantries, and collect lime volt cells.',
+    category: 'Arcade',
+    thumbnail: voltRunnerArt,
+    aspectRatio: '4/3',
+    featured: false,
+    trending: false,
+    popularityRank: 17,
+    addedAt: '2026-12-09',
+    sourceStatus: 'playable',
+    isOriginal: true,
+    assetLicense: 'MaxGames Originals first-party vector artwork & engine',
+    instructions: [
+      'Use A/D, Left/Right, or touch swipes/D-pad to switch across the three perspective skyline lanes.',
+      'Press W, Up, or Space (or tap Jump) to clear low ground barriers; jumping cancels an active slide.',
+      'Press S or Down (or tap Slide) to duck beneath overhead laser beams and chain lime cells up to x5.',
+    ],
+    playableIntegration: {
+      kind: 'local-module',
+      entryPath: 'volt-runner',
       attribution: 'MaxGames Originals',
     },
   },

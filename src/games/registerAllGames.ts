@@ -4,6 +4,7 @@ import {
 } from '../arcade/GameRegistry';
 import { NEON_DRIFT_MANIFEST } from './neon-drift/manifest';
 import { PRISM_BREAKER_MANIFEST } from './prism-breaker/manifest';
+import { VOLT_RUNNER_MANIFEST } from './volt-runner/manifest';
 
 /**
  * Registers lightweight metadata + lazy module loaders for first-party MaxGames Originals
@@ -21,6 +22,12 @@ export function ensureArcadeGamesRegistered(): void {
       import('./prism-breaker/PrismBreakerGame').then(
         (mod) => mod.PRISM_BREAKER_DEFINITION
       )
+    );
+  }
+
+  if (!hasRegisteredGame(VOLT_RUNNER_MANIFEST.slug)) {
+    registerGameManifest(VOLT_RUNNER_MANIFEST, () =>
+      import('./volt-runner/VoltRunnerGame').then((mod) => mod.VOLT_RUNNER_DEFINITION)
     );
   }
 }

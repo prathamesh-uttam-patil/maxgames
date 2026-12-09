@@ -237,6 +237,8 @@ function GameStage({
       <GameControls
         touchMode={activeManifest.touchMode}
         actionLabel={activeManifest.hud?.actionLabel}
+        upLabel={activeManifest.hud?.upLabel}
+        downLabel={activeManifest.hud?.downLabel}
         onDirectionChange={handleDirectionChange}
       />
     );

@@ -88,7 +88,7 @@ describe('Phase 1 + Phase 2 routing and lazy route geometry', () => {
     }
   );
 
-  it('renders Neon Drift and Prism Breaker detail pages with Verified Playable badge and Play Now launch links', async () => {
+  it('renders Neon Drift, Prism Breaker, and Volt Runner detail pages with Verified Playable badge and Play Now launch links', async () => {
     const neonDetail = renderAt('/games/neon-drift');
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Neon Drift' })
@@ -101,7 +101,7 @@ describe('Phase 1 + Phase 2 routing and lazy route geometry', () => {
     );
     neonDetail.unmount();
 
-    renderAt('/games/prism-breaker');
+    const prismDetail = renderAt('/games/prism-breaker');
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Prism Breaker' })
     ).toBeInTheDocument();
@@ -111,9 +111,21 @@ describe('Phase 1 + Phase 2 routing and lazy route geometry', () => {
       'href',
       '/play/prism-breaker'
     );
+    prismDetail.unmount();
+
+    renderAt('/games/volt-runner');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Volt Runner' })
+    ).toBeInTheDocument();
+    expect(document.title).toBe('Volt Runner — Play Now | MaxGames');
+    expect(screen.getByText('Verified Playable')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^play now$/i })).toHaveAttribute(
+      'href',
+      '/play/volt-runner'
+    );
   });
 
-  it('renders structural PlayRouteFallback mirroring /play/:slug geometry for both playable originals', () => {
+  it('renders structural PlayRouteFallback mirroring /play/:slug geometry for all playable originals', () => {
     const neonFallback = render(
       <MemoryRouter initialEntries={['/play/neon-drift']}>
         <Routes>
@@ -134,7 +146,7 @@ describe('Phase 1 + Phase 2 routing and lazy route geometry', () => {
     expect(screen.getByText(/loading arcade runtime/i)).toBeInTheDocument();
     neonFallback.unmount();
 
-    render(
+    const prismFallback = render(
       <MemoryRouter initialEntries={['/play/prism-breaker']}>
         <Routes>
           <Route path="/play/:slug" element={<PlayRouteFallback />} />
@@ -150,9 +162,27 @@ describe('Phase 1 + Phase 2 routing and lazy route geometry', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('Bricks')).toBeInTheDocument();
     expect(screen.getByText('Level 1')).toBeInTheDocument();
+    prismFallback.unmount();
+
+    render(
+      <MemoryRouter initialEntries={['/play/volt-runner']}>
+        <Routes>
+          <Route path="/play/:slug" element={<PlayRouteFallback />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(
+      screen.getByRole('link', { name: /back to volt runner/i })
+    ).toHaveAttribute('href', '/games/volt-runner');
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Volt Runner' })
+    ).toBeInTheDocument();
+    expect(screen.getByText('Distance')).toBeInTheDocument();
+    expect(screen.getByText('Shield')).toBeInTheDocument();
   });
 
-  it('launches Neon Drift and Prism Breaker on their /play routes and guards catalogue-only or unknown play routes', async () => {
+  it('launches Neon Drift, Prism Breaker, and Volt Runner on their /play routes and guards catalogue-only or unknown play routes', async () => {
     const ctx = {
       setTransform: vi.fn(),
       clearRect: vi.fn(),
@@ -160,8 +190,10 @@ describe('Phase 1 + Phase 2 routing and lazy route geometry', () => {
       beginPath: vi.fn(),
       moveTo: vi.fn(),
       lineTo: vi.fn(),
+      quadraticCurveTo: vi.fn(),
       closePath: vi.fn(),
       arc: vi.fn(),
+      ellipse: vi.fn(),
       roundRect: vi.fn(),
       fill: vi.fn(),
       stroke: vi.fn(),
@@ -203,6 +235,18 @@ describe('Phase 1 + Phase 2 routing and lazy route geometry', () => {
       screen.getByRole('link', { name: /back to prism breaker/i })
     ).toHaveAttribute('href', '/games/prism-breaker');
     prismRender.unmount();
+
+    const voltRender = renderAt('/play/volt-runner');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Volt Runner' })
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByRole('button', { name: /start game/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: /back to volt runner/i })
+    ).toHaveAttribute('href', '/games/volt-runner');
+    voltRender.unmount();
 
     const previewOnlyRender = renderAt('/play/nebula-drift');
     expect(
