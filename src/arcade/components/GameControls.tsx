@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUp,
+  Shield,
   Zap,
 } from 'lucide-react';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
@@ -11,6 +12,8 @@ import type { TouchControlMode } from '../types';
 
 export interface GameControlsProps {
   touchMode: TouchControlMode;
+  leftLabel?: string;
+  rightLabel?: string;
   actionLabel?: string;
   upLabel?: string;
   downLabel?: string;
@@ -109,6 +112,8 @@ const ALL_DIRECTIONS: readonly VirtualDirection[] = [
 
 export function GameControls({
   touchMode,
+  leftLabel = 'Move left',
+  rightLabel = 'Move right',
   actionLabel = 'Trigger action',
   upLabel = 'Move forward',
   downLabel = 'Move back',
@@ -141,7 +146,8 @@ export function GameControls({
   };
 
   const showVertical = touchMode === 'dpad';
-  const showAction = touchMode === 'action-horizontal';
+  const showDualAction = touchMode === 'dual-action-horizontal';
+  const showAction = touchMode === 'action-horizontal' || showDualAction;
 
   return (
     <div
@@ -151,7 +157,7 @@ export function GameControls({
       <div className="flex items-center gap-2.5">
         <PadButton
           direction="left"
-          label="Move left"
+          label={leftLabel}
           active={activeDirs.left}
           onPress={handlePress}
         >
@@ -159,7 +165,7 @@ export function GameControls({
         </PadButton>
         <PadButton
           direction="right"
-          label="Move right"
+          label={rightLabel}
           active={activeDirs.right}
           onPress={handlePress}
         >
@@ -197,6 +203,17 @@ export function GameControls({
             onPress={handlePress}
           >
             <Zap className="h-[22px] w-[22px]" aria-hidden="true" />
+          </PadButton>
+        ) : null}
+
+        {showDualAction ? (
+          <PadButton
+            direction="down"
+            label={downLabel}
+            active={activeDirs.down}
+            onPress={handlePress}
+          >
+            <Shield className="h-[22px] w-[22px]" aria-hidden="true" />
           </PadButton>
         ) : null}
       </div>

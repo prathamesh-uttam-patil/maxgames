@@ -15,13 +15,13 @@ import {
 } from '../utils/catalogue';
 
 describe('MaxGames catalogue and deterministic selectors', () => {
-  it('preserves all 14 catalogue-only Phase 1 games alongside verified playable MaxGames Originals (17 total)', () => {
-    expect(GAMES_CATALOGUE).toHaveLength(17);
+  it('preserves all 14 catalogue-only Phase 1 games alongside verified playable MaxGames Originals (18 total)', () => {
+    expect(GAMES_CATALOGUE).toHaveLength(18);
 
     const ids = new Set(GAMES_CATALOGUE.map((game) => game.id));
     const slugs = new Set(GAMES_CATALOGUE.map((game) => game.slug));
-    expect(ids.size).toBe(17);
-    expect(slugs.size).toBe(17);
+    expect(ids.size).toBe(18);
+    expect(slugs.size).toBe(18);
 
     const catalogueOnly = GAMES_CATALOGUE.filter(
       (game) => game.sourceStatus === 'catalogue-only'
@@ -31,11 +31,12 @@ describe('MaxGames catalogue and deterministic selectors', () => {
     );
 
     expect(catalogueOnly).toHaveLength(14);
-    expect(playable).toHaveLength(3);
+    expect(playable).toHaveLength(4);
     expect(playable.map((g) => g.slug)).toEqual([
       'neon-drift',
       'prism-breaker',
       'volt-runner',
+      'orbit-defender',
     ]);
     for (const original of playable) {
       expect(original.isOriginal).toBe(true);
@@ -71,6 +72,7 @@ describe('MaxGames catalogue and deterministic selectors', () => {
       'neon-drift',
       'prism-breaker',
       'volt-runner',
+      'orbit-defender',
     ]);
     expect(getFeaturedGames(GAMES_CATALOGUE, 3).map((g) => g.slug)).toEqual([
       'nebula-drift',
@@ -91,9 +93,9 @@ describe('MaxGames catalogue and deterministic selectors', () => {
     ]);
     expect(getRecentlyAddedGames(GAMES_CATALOGUE, 4).map((g) => g.slug)).toEqual([
       'volt-runner',
+      'orbit-defender',
       'neon-drift',
       'prism-breaker',
-      'breezy-court',
     ]);
   });
 

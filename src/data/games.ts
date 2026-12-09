@@ -8,6 +8,7 @@ import kineticPinballArt from '../assets/games/kinetic-pinball.svg';
 import mossAndMortarArt from '../assets/games/moss-and-mortar.svg';
 import nebulaDriftArt from '../assets/games/nebula-drift.svg';
 import neonDriftArt from '../assets/games/neon-drift.svg';
+import orbitDefenderArt from '../assets/games/orbit-defender.svg';
 import prismBreakerArt from '../assets/games/prism-breaker.svg';
 import prismCascadeArt from '../assets/games/prism-cascade.svg';
 import skylineDashArt from '../assets/games/skyline-dash.svg';
@@ -20,7 +21,7 @@ import type { Game } from '../types/game';
 /**
  * Centralized MaxGames catalogue:
  * - 14 preserved Phase 1 entries (`sourceStatus: 'catalogue-only'`)
- * - 3 verified first-party MaxGames Originals (`Neon Drift`, `Prism Breaker`, `Volt Runner`, `sourceStatus: 'playable'`)
+ * - 4 verified first-party MaxGames Originals (`Neon Drift`, `Prism Breaker`, `Volt Runner`, `Orbit Defender`, `sourceStatus: 'playable'`)
  */
 export const GAMES_CATALOGUE: readonly Game[] = [
   {
@@ -101,6 +102,33 @@ export const GAMES_CATALOGUE: readonly Game[] = [
     playableIntegration: {
       kind: 'local-module',
       entryPath: 'volt-runner',
+      attribution: 'MaxGames Originals',
+    },
+  },
+  {
+    id: 'mg-orig-04',
+    slug: 'orbit-defender',
+    title: 'Orbit Defender',
+    description:
+      'Orbit a central luminous energy core, fire outward to intercept Scout, Interceptor, Armored, and Splitter threats, and trigger Energy Pulse blasts.',
+    category: 'Arcade',
+    thumbnail: orbitDefenderArt,
+    aspectRatio: '4/3',
+    featured: false,
+    trending: false,
+    popularityRank: 18,
+    addedAt: '2026-12-09',
+    sourceStatus: 'playable',
+    isOriginal: true,
+    assetLicense: 'MaxGames Originals first-party vector artwork & engine',
+    instructions: [
+      'Orbit smoothly counter-clockwise or clockwise with A/D, Left/Right, pointer drag, or Orbit touch buttons.',
+      'Press Space, W/Up, click, or tap Fire blaster to shoot radially outward along your orbit angle.',
+      'Charge Nova meters via interceptions to 100%, then press S/Down or Shield to deploy an Energy Pulse wave.',
+    ],
+    playableIntegration: {
+      kind: 'local-module',
+      entryPath: 'orbit-defender',
       attribution: 'MaxGames Originals',
     },
   },

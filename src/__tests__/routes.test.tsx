@@ -113,7 +113,7 @@ describe('Phase 1 + Phase 2 routing and lazy route geometry', () => {
     );
     prismDetail.unmount();
 
-    renderAt('/games/volt-runner');
+    const voltDetail = renderAt('/games/volt-runner');
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Volt Runner' })
     ).toBeInTheDocument();
@@ -122,6 +122,18 @@ describe('Phase 1 + Phase 2 routing and lazy route geometry', () => {
     expect(screen.getByRole('link', { name: /^play now$/i })).toHaveAttribute(
       'href',
       '/play/volt-runner'
+    );
+    voltDetail.unmount();
+
+    renderAt('/games/orbit-defender');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Orbit Defender' })
+    ).toBeInTheDocument();
+    expect(document.title).toBe('Orbit Defender — Play Now | MaxGames');
+    expect(screen.getByText('Verified Playable')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^play now$/i })).toHaveAttribute(
+      'href',
+      '/play/orbit-defender'
     );
   });
 
@@ -164,7 +176,7 @@ describe('Phase 1 + Phase 2 routing and lazy route geometry', () => {
     expect(screen.getByText('Level 1')).toBeInTheDocument();
     prismFallback.unmount();
 
-    render(
+    const voltFallback = render(
       <MemoryRouter initialEntries={['/play/volt-runner']}>
         <Routes>
           <Route path="/play/:slug" element={<PlayRouteFallback />} />
@@ -180,13 +192,33 @@ describe('Phase 1 + Phase 2 routing and lazy route geometry', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('Distance')).toBeInTheDocument();
     expect(screen.getByText('Shield')).toBeInTheDocument();
+    voltFallback.unmount();
+
+    render(
+      <MemoryRouter initialEntries={['/play/orbit-defender']}>
+        <Routes>
+          <Route path="/play/:slug" element={<PlayRouteFallback />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(
+      screen.getByRole('link', { name: /back to orbit defender/i })
+    ).toHaveAttribute('href', '/games/orbit-defender');
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Orbit Defender' })
+    ).toBeInTheDocument();
+    expect(screen.getByText('Intercepts')).toBeInTheDocument();
+    expect(screen.getByText('Wave 1')).toBeInTheDocument();
+    expect(screen.getByText('Core')).toBeInTheDocument();
   });
 
-  it('launches Neon Drift, Prism Breaker, and Volt Runner on their /play routes and guards catalogue-only or unknown play routes', async () => {
+  it('launches Neon Drift, Prism Breaker, Volt Runner, and Orbit Defender on their /play routes and guards catalogue-only or unknown play routes', async () => {
     const ctx = {
       setTransform: vi.fn(),
       clearRect: vi.fn(),
       fillRect: vi.fn(),
+      rect: vi.fn(),
       beginPath: vi.fn(),
       moveTo: vi.fn(),
       lineTo: vi.fn(),
@@ -205,6 +237,7 @@ describe('Phase 1 + Phase 2 routing and lazy route geometry', () => {
       setLineDash: vi.fn(),
       fillText: vi.fn(),
       createLinearGradient: () => ({ addColorStop: vi.fn() }),
+      createRadialGradient: () => ({ addColorStop: vi.fn() }),
     } as unknown as CanvasRenderingContext2D;
     const ctxSpy = vi
       .spyOn(HTMLCanvasElement.prototype, 'getContext')
@@ -247,6 +280,18 @@ describe('Phase 1 + Phase 2 routing and lazy route geometry', () => {
       screen.getByRole('link', { name: /back to volt runner/i })
     ).toHaveAttribute('href', '/games/volt-runner');
     voltRender.unmount();
+
+    const orbitRender = renderAt('/play/orbit-defender');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Orbit Defender' })
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByRole('button', { name: /start game/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: /back to orbit defender/i })
+    ).toHaveAttribute('href', '/games/orbit-defender');
+    orbitRender.unmount();
 
     const previewOnlyRender = renderAt('/play/nebula-drift');
     expect(

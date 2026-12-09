@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" fill="none">
+  <defs>
+    <radialGradient id="od-bg" cx="50%" cy="50%" r="70%">
+      <stop offset="0%" stop-color="#281d4c" />
+      <stop offset="55%" stop-color="#171625" />
+      <stop offset="100%" stop-color="#111118" />
+    </radialGradient>
+    <radialGradient id="od-core" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#e9fba7" />
+      <stop offset="48%" stop-color="#b7ed50" />
+      <stop offset="100%" stop-color="#7955e8" />
+    </radialGradient>
+  </defs>
+
+  <!-- Deep space backdrop -->
+  <rect width="800" height="600" fill="url(#od-bg)" />
+
+  <!-- Crisp distant stars -->
+  <g fill="#f6f5fa" fill-opacity="0.6">
+    <circle cx="96" cy="84" r="2.2" />
+    <circle cx="204" cy="148" r="1.6" />
+    <circle cx="672" cy="108" r="2" />
+    <circle cx="718" cy="442" r="2.2" />
+    <circle cx="142" cy="488" r="1.8" />
+    <circle cx="624" cy="516" r="1.6" />
+  </g>
+
+  <!-- Outer detection ring & Energy Pulse shockwave arc -->
+  <circle cx="400" cy="300" r="245" stroke="#34344c" stroke-width="2" stroke-dasharray="10 14" />
+  <circle cx="400" cy="300" r="172" stroke="#b7ed50" stroke-opacity="0.38" stroke-width="3" />
+  <circle cx="400" cy="300" r="96" stroke="#a48aff" stroke-opacity="0.7" stroke-width="3" stroke-dasharray="14 8" />
+
+  <!-- Luminous Central Energy Core -->
+  <circle cx="400" cy="300" r="54" fill="#b7ed50" fill-opacity="0.16" />
+  <circle cx="400" cy="300" r="36" fill="url(#od-core)" stroke="#f2ffd0" stroke-width="2.5" />
+  <circle cx="400" cy="300" r="16" fill="#191923" fill-opacity="0.35" />
+
+  <!-- Defender Spacecraft positioned on orbit top-right -->
+  <g transform="translate(468 232) rotate(45)">
+    <polygon points="0,-24 18,14 0,6 -18,14" fill="#a48aff" stroke="#f6f5fa" stroke-width="2.5" />
+    <circle cx="0" cy="-2" r="5" fill="#b7ed50" />
+  </g>
+
+  <!-- Outward blaster pulse toward incoming threat -->
+  <line x1="485" y1="215" x2="565" y2="135" stroke="#b7ed50" stroke-width="5" stroke-linecap="round" />
+  <circle cx="570" cy="130" r="7" fill="#f2ffd0" />
+
+  <!-- Incoming Coral Threats -->
+  <!-- Scout upper-right -->
+  <polygon points="622,86 648,108 614,122 598,96" fill="#d9483b" stroke="#ff806f" stroke-width="2.5" />
+  <!-- Armored bastion lower-left -->
+  <polygon points="184,394 214,404 222,434 202,456 172,446 164,416" fill="#3a2559" stroke="#ff806f" stroke-width="3" />
+  <!-- Interceptor upper-left -->
+  <polygon points="164,132 198,154 172,174" fill="#ff806f" stroke="#ffd2cb" stroke-width="2" />
+</svg>

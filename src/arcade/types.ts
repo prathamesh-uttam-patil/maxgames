@@ -7,7 +7,11 @@ export type GameLifecycleState =
   | 'game-over'
   | 'error';
 
-export type TouchControlMode = 'dpad' | 'horizontal' | 'action-horizontal';
+export type TouchControlMode =
+  | 'dpad'
+  | 'horizontal'
+  | 'action-horizontal'
+  | 'dual-action-horizontal';
 
 export interface ArcadeHudConfig {
   secondaryLabel?: string;
@@ -16,6 +20,8 @@ export interface ArcadeHudConfig {
   energyLabel?: string;
   energyDisplay?: 'bar' | 'lives';
   maxLives?: number;
+  leftLabel?: string;
+  rightLabel?: string;
   actionLabel?: string;
   upLabel?: string;
   downLabel?: string;

@@ -19,7 +19,7 @@ function renderHome(initialPath = '/') {
 }
 
 describe('MaxGames homepage discovery & filtering (Milestone C)', () => {
-  it('renders hero, MaxGames Originals, curated shelves, all-games grid (17 titles), and zero iframes', () => {
+  it('renders hero, MaxGames Originals, curated shelves, all-games grid (18 titles), and zero iframes', () => {
     const { container } = renderHome();
 
     expect(screen.queryByText(/milestone a/i)).not.toBeInTheDocument();
@@ -34,7 +34,7 @@ describe('MaxGames homepage discovery & filtering (Milestone C)', () => {
     expect(screen.getByRole('heading', { level: 2, name: /popular games/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: /recently added/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: /all games/i })).toBeInTheDocument();
-    expect(screen.getByText('17 titles')).toBeInTheDocument();
+    expect(screen.getByText('18 titles')).toBeInTheDocument();
     expect(
       screen.getAllByRole('link', { name: /play now\s+neon drift/i })[0]
     ).toHaveAttribute('href', '/play/neon-drift');
@@ -44,6 +44,9 @@ describe('MaxGames homepage discovery & filtering (Milestone C)', () => {
     expect(
       screen.getAllByRole('link', { name: /play now\s+volt runner/i })[0]
     ).toHaveAttribute('href', '/play/volt-runner');
+    expect(
+      screen.getAllByRole('link', { name: /play now\s+orbit defender/i })[0]
+    ).toHaveAttribute('href', '/play/orbit-defender');
     expect(screen.queryByRole('button', { name: /^play$/i })).not.toBeInTheDocument();
   });
 

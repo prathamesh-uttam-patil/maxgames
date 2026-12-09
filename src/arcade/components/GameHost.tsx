@@ -236,6 +236,8 @@ function GameStage({
     return (
       <GameControls
         touchMode={activeManifest.touchMode}
+        leftLabel={activeManifest.hud?.leftLabel}
+        rightLabel={activeManifest.hud?.rightLabel}
         actionLabel={activeManifest.hud?.actionLabel}
         upLabel={activeManifest.hud?.upLabel}
         downLabel={activeManifest.hud?.downLabel}

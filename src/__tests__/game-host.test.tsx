@@ -282,7 +282,7 @@ describe('Arcade React GameHost Integration (Step 1)', () => {
     expect(screen.getByText('Level 1')).toBeInTheDocument();
     expect(screen.getByLabelText(/lives remaining: 100|lives remaining: 5/i)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /start game/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /start game/i }));
     expect(spies.start).toHaveBeenCalledTimes(1);
 
     // Custom action label for action-horizontal touch mode
@@ -417,6 +417,62 @@ describe('Arcade React GameHost Integration (Step 1)', () => {
     expect(jumpPad).toHaveAttribute('aria-pressed', 'true');
     fireEvent.pointerUp(jumpPad, { pointerId: 7 });
     expect(jumpPad).toHaveAttribute('aria-pressed', 'false');
+
+    unmount();
+    ctxSpy.mockRestore();
+  });
+
+  it('supports dual-action-horizontal touch controls with custom left/right/action/down labels and independent multi-touch release', async () => {
+    const ctxSpy = mockCanvasContext();
+    const { def } = createHostTestDefinition();
+    const dualActionDef: ArcadeGameDefinition = {
+      ...def,
+      touchMode: 'dual-action-horizontal',
+      hud: {
+        secondaryLabel: 'Intercepts',
+        secondaryUnit: '',
+        levelPrefix: 'Wave',
+        energyLabel: 'Core',
+        energyDisplay: 'bar',
+        leftLabel: 'Orbit left',
+        rightLabel: 'Orbit right',
+        actionLabel: 'Fire blaster',
+        downLabel: 'Energy pulse',
+      },
+    };
+
+    const { unmount } = render(
+      <MemoryRouter>
+        <GameHost definition={dualActionDef} backTo="/games/host-test" />
+      </MemoryRouter>
+    );
+
+    fireEvent.click(await screen.findByRole('button', { name: /start game/i }));
+    const orbitLeft = screen.getByRole('button', { name: 'Orbit left' });
+    const orbitRight = screen.getByRole('button', { name: 'Orbit right' });
+    const fireBtn = screen.getByRole('button', { name: 'Fire blaster' });
+    const pulseBtn = screen.getByRole('button', { name: 'Energy pulse' });
+
+    expect(orbitLeft).toBeInTheDocument();
+    expect(orbitRight).toBeInTheDocument();
+    expect(fireBtn).toBeInTheDocument();
+    expect(pulseBtn).toBeInTheDocument();
+
+    fireEvent.pointerDown(orbitLeft, { pointerId: 10 });
+    fireEvent.pointerDown(fireBtn, { pointerId: 11 });
+    expect(orbitLeft).toHaveAttribute('aria-pressed', 'true');
+    expect(fireBtn).toHaveAttribute('aria-pressed', 'true');
+
+    fireEvent.pointerUp(orbitLeft, { pointerId: 10 });
+    expect(orbitLeft).toHaveAttribute('aria-pressed', 'false');
+    expect(fireBtn).toHaveAttribute('aria-pressed', 'true');
+
+    fireEvent.pointerDown(pulseBtn, { pointerId: 12 });
+    expect(pulseBtn).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.pointerUp(fireBtn, { pointerId: 11 });
+    fireEvent.pointerCancel(pulseBtn, { pointerId: 12 });
+    expect(fireBtn).toHaveAttribute('aria-pressed', 'false');
+    expect(pulseBtn).toHaveAttribute('aria-pressed', 'false');
 
     unmount();
     ctxSpy.mockRestore();
